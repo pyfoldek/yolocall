@@ -70,7 +70,9 @@ class FlipToSilence @Inject constructor(
         sensorManager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
     }
 
-    private fun stopListening() = sensorManager.unregisterListener(listener)
+    private fun stopListening() {
+        sensorManager.unregisterListener(listener)
+    }
 
     // Allowed for the default dialer, and in-call services are bound only for it.
     @SuppressLint("MissingPermission")
