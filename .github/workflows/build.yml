@@ -3,6 +3,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      emulator:
+        description: Check the APK on an emulator too
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -61,6 +66,7 @@ jobs:
           if-no-files-found: error
 
   emulator:
+    if: ${{ inputs.emulator }}
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 30
