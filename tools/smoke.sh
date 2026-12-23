@@ -8,7 +8,7 @@ mkdir -p "$OUT"
 failed=0
 
 shot() { sleep "${2:-2}"; adb exec-out screencap -p > "$OUT/$1.png"; }
-dump() { adb exec-out uiautomator dump /dev/tty 2>/dev/null; }
+dump() { adb shell "uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; cat /sdcard/ui.xml; rm -f /sdcard/ui.xml" 2>/dev/null; }
 # Taps the middle of the first element whose text or description is exactly $1.
 tap() {
   local at
@@ -39,12 +39,18 @@ log_count() { adb shell content query --uri content://call_log/calls --projectio
 
 adb root; sleep 3; adb wait-for-device
 adb shell settings put global window_animation_scale 0
+adb shell settings put global hide_error_dialogs 1
 adb shell cmd uimode night yes
 adb install -r YoloCall.apk || exit 1
 for p in READ_CONTACTS WRITE_CONTACTS READ_CALL_LOG WRITE_CALL_LOG CALL_PHONE READ_PHONE_STATE POST_NOTIFICATIONS; do
   adb shell pm grant $PKG android.permission.$p
 done
-adb shell cmd role add-role-holder android.app.role.DIALER $PKG
+for try in 1 2 3 4 5; do
+  adb shell cmd role add-role-holder android.app.role.DIALER $PKG >/dev/null 2>&1
+  adb shell cmd role get-role-holders android.app.role.DIALER | grep -q $PKG && break
+  sleep 5
+done
+adb shell cmd role get-role-holders android.app.role.DIALER | grep -q $PKG || { echo "FAIL: not the default dialer"; exit 1; }
 contact 'Егор Жуков' 5550001
 contact 'Анна Белова' 5550002
 contact 'Mark Dogan' 5550003
