@@ -16,6 +16,7 @@ import com.chooloo.www.koler.domain.usecase.GetCallsState
 import com.chooloo.www.koler.domain.usecase.GetPrimaryCall
 import com.chooloo.www.koler.domain.usecase.SetSpeaker
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -61,6 +62,19 @@ class CallViewModelTest {
         assertEquals("c1", state.call?.id)
         assertEquals(CallsState.ACTIVE, state.callsState)
         assertEquals(lookup, state.caller)
+    }
+
+    @Test
+    fun `a ringing call never shows before the name is known`() = runTest(
+        mainDispatcherRule.dispatcher,
+    ) {
+        callRepository.calls.value = listOf(activeCall(state = CallState.INCOMING))
+        val seen = mutableListOf<CallViewModel.UiState>()
+
+        backgroundScope.launch { viewModel.uiState.collect(seen::add) }
+
+        assertTrue(seen.any { it.call != null })
+        assertTrue(seen.filter { it.call != null }.all { it.caller == lookup })
     }
 
     @Test

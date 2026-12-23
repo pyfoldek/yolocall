@@ -22,10 +22,13 @@ import com.chooloo.www.koler.domain.usecase.SetSpeaker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -33,7 +36,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -75,8 +77,7 @@ class CallViewModel @Inject constructor(
 
     private val caller = primaryCall.map { it?.number }
         .distinctUntilChanged()
-        .mapLatest { number -> number?.let { phoneRepository.lookup(it) } }
-        .onStart { emit(null) }
+        .flatMapLatest { number -> if (number == null) flowOf(null) else callerOf(number) }
 
     private val note = primaryCall.map { it?.number }
         .distinctUntilChanged()
@@ -231,6 +232,17 @@ class CallViewModel @Inject constructor(
         }
     }
 
+    /** Waits for the name a little, so the number doesn't flash before it on a ringing screen. */
+    private fun callerOf(number: String): Flow<PhoneLookup?> = channelFlow {
+        val fallback = launch {
+            delay(NAME_WAIT_MILLIS)
+            send(null)
+        }
+        val caller = phoneRepository.lookup(number)
+        fallback.cancelAndJoin()
+        send(caller)
+    }
+
     private fun showSheet(sheet: Sheet) = localState.update { it.copy(sheet = sheet) }
 
     private fun actions(
@@ -266,5 +278,9 @@ class CallViewModel @Inject constructor(
                 isActive = audio.route == AudioRoute.SPEAKER,
             )
         }
+    }
+
+    private companion object {
+        const val NAME_WAIT_MILLIS = 300L
     }
 }

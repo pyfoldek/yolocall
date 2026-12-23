@@ -78,7 +78,7 @@ adb shell input keyevent BACK; sleep 1
 tap Settings; shot 05-settings; expect Shield
 tap Appearance; shot 06-look; expect "Colour"
 tap Green; tap Large; shot 07-look-green
-tap Violet; tap Normal
+tap Violet; adb shell input swipe 500 1500 500 700 300; sleep 1; tap Normal; shot 07b-look-bottom
 adb shell input keyevent BACK; sleep 1
 tap Privacy; shot 08-privacy; expect "App lock"
 adb shell input keyevent BACK; sleep 1

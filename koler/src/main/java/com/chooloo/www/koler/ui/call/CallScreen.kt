@@ -153,7 +153,7 @@ fun CallScreen(callViewModel: CallViewModel = hiltViewModel()) {
 
     CallContent(
         callerName = when {
-            call == null -> stringResource(R.string.caller_unknown)
+            call == null -> ""
             isMasked -> stringResource(R.string.caller_masked)
             else -> CallLabels.title(call, context, caller)
         },
