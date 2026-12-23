@@ -1,8 +1,9 @@
 #!/bin/bash
-# Installs YoloCall.apk on a running emulator, walks through it and answers a real incoming call.
+# Checks YoloCall.apk on a running emulator. "ui" walks through the screens, "calls" makes real calls.
 set -uo pipefail
 PKG=org.pyfold.yolocall
 OUT=screens
+PART=${1:?ui or calls}
 mkdir -p "$OUT"
 failed=0
 
@@ -57,6 +58,7 @@ for row in "5550001 1 65" "5550002 3 0" "5550009 3 0" "5550003 2 320" "5550001 2
 done
 adb logcat -c
 
+if [ "$PART" = ui ]; then
 adb shell am start -W -n $PKG/com.chooloo.www.koler.ui.main.MainActivity
 shot 01-recents 5
 expect Recents
@@ -75,8 +77,12 @@ adb shell input keyevent BACK; sleep 1
 tap Privacy; shot 08-privacy; expect "App lock"
 adb shell input keyevent BACK; sleep 1
 tap Shield; shot 09-shield; expect "Hidden numbers"
-adb shell input keyevent HOME
-
+echo "== cold start"
+for n in 1 2 3; do
+  adb shell am force-stop $PKG; sleep 1
+  adb shell am start -W -n $PKG/com.chooloo.www.koler.ui.main.MainActivity | grep TotalTime
+done
+else
 echo "== incoming call"
 adb emu gsm call 5550001
 sleep 5
@@ -110,11 +116,8 @@ sleep 2
 adb emu gsm call 5550002; sleep 5
 if adb shell dumpsys telephony.registry | grep -q 'mCallState=1'; then echo "ok: contact rings"; else echo "FAIL: a contact doesn't ring"; failed=1; fi
 adb emu gsm cancel 5550002
+fi
 
 adb logcat -d > "$OUT/logcat.txt"
 if grep -A25 "FATAL EXCEPTION" "$OUT/logcat.txt" | grep -A25 "$PKG"; then echo "FAIL: the app crashed"; failed=1; fi
-for n in 1 2 3; do
-  adb shell am force-stop $PKG; sleep 1
-  adb shell am start -W -n $PKG/com.chooloo.www.koler.ui.main.MainActivity | grep TotalTime
-done
 exit $failed

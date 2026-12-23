@@ -9,6 +9,20 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew testDebugUnitTest --continue --console=plain --no-configuration-cache
+
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -27,11 +41,11 @@ jobs:
         run: |
           test -n "$KEYSTORE"
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/yolocall.jks"
-      - name: Build and test
+      - name: Build
         env:
           YOLOCALL_KEYSTORE: ${{ runner.temp }}/yolocall.jks
           YOLOCALL_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: ./gradlew :koler:assembleRelease testDebugUnitTest --continue --console=plain --no-configuration-cache
+        run: ./gradlew :koler:assembleRelease --console=plain --no-configuration-cache
       - name: Check that the app can't go online
         run: |
           cp koler/build/outputs/apk/release/*.apk YoloCall.apk
@@ -50,6 +64,10 @@ jobs:
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [ui, calls]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -66,9 +84,9 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          script: bash tools/smoke.sh
+          script: bash tools/smoke.sh ${{ matrix.part }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: screens
+          name: screens-${{ matrix.part }}
           path: screens
