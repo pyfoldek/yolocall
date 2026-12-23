@@ -7,6 +7,7 @@ import com.chooloo.www.chooloolib.domain.model.Contact
 import com.chooloo.www.chooloolib.domain.model.ContactDetails
 import com.chooloo.www.chooloolib.domain.model.Recent
 import com.chooloo.www.chooloolib.domain.repository.BlockedRepository
+import com.chooloo.www.chooloolib.domain.repository.CallerExtrasRepository
 import com.chooloo.www.chooloolib.domain.repository.ContactRepository
 import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
 import com.chooloo.www.chooloolib.domain.repository.RecentRepository
@@ -43,6 +44,7 @@ class CallerViewModel @AssistedInject constructor(
     private val blockedRepository: BlockedRepository,
     private val contactRepository: ContactRepository,
     private val telecomRepository: TelecomRepository,
+    private val callerExtrasRepository: CallerExtrasRepository,
 ) : ViewModel() {
     @AssistedFactory
     interface Factory {
@@ -57,10 +59,13 @@ class CallerViewModel @AssistedInject constructor(
         val details: ContactDetails = ContactDetails(),
         val history: List<Recent> = emptyList(),
         val isBlocked: Boolean? = null,
+        val extras: Extras = Extras(),
         val message: UserMessage? = null,
     ) {
         val hasNumber: Boolean get() = !number.isNullOrEmpty()
     }
+
+    data class Extras(val note: String = "", val isUntraced: Boolean = false)
 
     private data class Caller(val name: String?, val number: String?, val contact: Contact?)
 
@@ -126,12 +131,31 @@ class CallerViewModel @AssistedInject constructor(
                 .getOrNull()
         }
 
-    val uiState: StateFlow<UiState> = combine(caller, details, history, isBlocked, message) {
+    private val extras: Flow<Extras> = caller.map { it?.number }
+        .distinctUntilChanged()
+        .flatMapLatest { number ->
+            if (number.isNullOrEmpty()) {
+                flowOf(Extras())
+            } else {
+                combine(
+                    callerExtrasRepository.note(number),
+                    callerExtrasRepository.isUntraced(number),
+                ) { note, isUntraced -> Extras(note.orEmpty(), isUntraced) }
+            }
+        }
+
+    val uiState: StateFlow<UiState> = combine(
+        caller,
+        details,
+        history,
+        isBlocked,
+        combine(extras, message, ::Pair),
+    ) {
             caller,
             details,
             history,
             isBlocked,
-            message,
+            (extras, message),
         ->
         UiState(
             loadingState = if (caller == null) LoadingState.FAILED else LoadingState.SUCCESS,
@@ -141,6 +165,7 @@ class CallerViewModel @AssistedInject constructor(
             details = details,
             history = history,
             isBlocked = isBlocked,
+            extras = extras,
             message = message,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UiState())
@@ -166,6 +191,15 @@ class CallerViewModel @AssistedInject constructor(
             blockedRepository.block(number)
         }
         blockedRefresh.update { it + 1 }
+    }
+
+    fun onNoteChange(note: String) = launch(UserMessage.CALLER_CHANGE_FAILED) {
+        uiState.value.number?.let { callerExtrasRepository.setNote(it, note) }
+    }
+
+    fun onToggleUntraced() = launch(UserMessage.CALLER_CHANGE_FAILED) {
+        val state = uiState.value
+        state.number?.let { callerExtrasRepository.setUntraced(it, !state.extras.isUntraced) }
     }
 
     fun onMessageShown() {

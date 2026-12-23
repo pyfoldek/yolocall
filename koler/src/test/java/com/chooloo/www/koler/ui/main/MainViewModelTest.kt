@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import com.chooloo.www.chooloolib.domain.enum.Page
 import com.chooloo.www.chooloolib.domain.model.PhoneLookup
 import com.chooloo.www.chooloolib.domain.model.Settings
+import com.chooloo.www.chooloolib.domain.usecase.SweepHistory
+import com.chooloo.www.chooloolib.testing.FakeCallerExtrasRepository
 import com.chooloo.www.chooloolib.testing.FakePhoneRepository
 import com.chooloo.www.chooloolib.testing.FakePreferenceRepository
 import com.chooloo.www.chooloolib.testing.FakeRecentRepository
@@ -30,6 +32,11 @@ class MainViewModelTest {
     private val callRepository = FakeCallRepository()
     private val telecomRepository = FakeTelecomRepository()
     private val recentRepository = FakeRecentRepository()
+    private val sweepHistory = SweepHistory(
+        recentRepository,
+        FakePreferenceRepository(),
+        FakeCallerExtrasRepository(),
+    )
     private val lookup = PhoneLookup(contactId = 1, name = "Dana")
     private val viewModel by lazy {
         MainViewModel(
@@ -37,6 +44,8 @@ class MainViewModelTest {
             FakePreferenceRepository(),
             callRepository,
             ClearMissedCalls(telecomRepository, recentRepository),
+            telecomRepository,
+            sweepHistory,
             FakePhoneRepository(mapOf("111" to lookup)),
             GetPrimaryCall(),
         )
@@ -117,6 +126,8 @@ class MainViewModelTest {
                 FakePreferenceRepository(Settings(defaultPage = Page.DIALER)),
                 callRepository,
                 ClearMissedCalls(telecomRepository, recentRepository),
+                telecomRepository,
+                sweepHistory,
                 FakePhoneRepository(),
                 GetPrimaryCall(),
             )
@@ -129,7 +140,6 @@ class MainViewModelTest {
     fun `opening missed calls shows recents with nothing covering it`() = runSubscribed {
         viewModel.onTabSelected(MainViewModel.Tab.CONTACTS)
         viewModel.onDialpadOpen()
-        viewModel.onSettingsOpen()
         viewModel.search.open()
         viewModel.search.changeText("dana")
 
@@ -138,7 +148,6 @@ class MainViewModelTest {
         val state = viewModel.uiState.value
         assertEquals(MainViewModel.Tab.RECENTS, state.tab)
         assertFalse(state.isDialpadOpen)
-        assertFalse(state.isSettingsOpen)
         assertFalse(state.isSearching)
         assertEquals("", state.searchText)
     }

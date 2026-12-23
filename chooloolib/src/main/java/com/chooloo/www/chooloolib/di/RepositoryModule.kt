@@ -2,6 +2,7 @@ package com.chooloo.www.chooloolib.di
 
 import com.chooloo.www.chooloolib.data.repository.AudioRepositoryImpl
 import com.chooloo.www.chooloolib.data.repository.BlockedRepositoryImpl
+import com.chooloo.www.chooloolib.data.repository.CallerExtrasRepositoryImpl
 import com.chooloo.www.chooloolib.data.repository.ContactRepositoryImpl
 import com.chooloo.www.chooloolib.data.repository.PhoneRepositoryImpl
 import com.chooloo.www.chooloolib.data.repository.PreferenceRepositoryImpl
@@ -9,6 +10,7 @@ import com.chooloo.www.chooloolib.data.repository.RecentRepositoryImpl
 import com.chooloo.www.chooloolib.data.repository.TelecomRepositoryImpl
 import com.chooloo.www.chooloolib.domain.repository.AudioRepository
 import com.chooloo.www.chooloolib.domain.repository.BlockedRepository
+import com.chooloo.www.chooloolib.domain.repository.CallerExtrasRepository
 import com.chooloo.www.chooloolib.domain.repository.ContactRepository
 import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
@@ -22,6 +24,9 @@ import dagger.hilt.components.SingletonComponent
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+    @Binds
+    abstract fun bindCallerExtrasRepository(impl: CallerExtrasRepositoryImpl): CallerExtrasRepository
+
     @Binds
     abstract fun bindAudioRepository(impl: AudioRepositoryImpl): AudioRepository
 

@@ -14,15 +14,28 @@ android {
     compileSdk = libs.versions.compile.sdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.chooloo.www.koler"
+        applicationId = "org.pyfold.yolocall"
         minSdk = libs.versions.min.sdk.get().toInt()
         targetSdk = libs.versions.target.sdk.get().toInt()
-        versionCode = 83
-        versionName = "v1.7.0"
+        versionCode = 1
+        versionName = "1.0.0"
+    }
+
+    val keystore = System.getenv("YOLOCALL_KEYSTORE")
+    if (!keystore.isNullOrEmpty()) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(keystore)
+                storePassword = System.getenv("YOLOCALL_KEYSTORE_PASSWORD")
+                keyAlias = "yolocall"
+                keyPassword = System.getenv("YOLOCALL_KEYSTORE_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

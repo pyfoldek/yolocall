@@ -3,6 +3,8 @@ package com.chooloo.www.chooloolib.ui.recents
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Message
+import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -11,6 +13,7 @@ import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.domain.model.Recent
 import com.chooloo.www.chooloolib.domain.model.RecentGroup
 import com.chooloo.www.chooloolib.ui.common.LoadingState
+import com.chooloo.www.chooloolib.ui.components.SwipeActions
 import com.chooloo.www.chooloolib.ui.components.list.ItemList
 
 @Composable
@@ -19,8 +22,11 @@ fun RecentsList(
     contentPadding: PaddingValues = PaddingValues(),
     items: List<Recent>,
     groupSimilar: Boolean = false,
+    areSwipeActionsEnabled: Boolean = false,
     onItemClick: (item: RecentGroup) -> Unit,
     onItemLongClick: ((RecentGroup) -> Unit)?,
+    onCall: (String) -> Unit,
+    onMessage: (String) -> Unit,
     loadingState: LoadingState,
 ) {
     val groups = remember(items, groupSimilar) {
@@ -40,19 +46,31 @@ fun RecentsList(
         emptyTitle = R.string.no_results_recents,
         items = groups,
         key = { group -> group.latest.id.toString() },
-        header = { group ->
-            DateUtils.getRelativeTimeSpanString(
-                group.latest.dateMillis,
-                System.currentTimeMillis(),
-                DateUtils.DAY_IN_MILLIS,
-            ).toString()
-        },
+        header = RECENT_HEADER,
         item = { group ->
-            RecentListItem(
-                group = group,
-                onClick = { onItemClick(group) },
-                onLongClick = onItemLongClick?.let { { it(group) } },
-            )
+            val number = group.latest.number
+            SwipeActions(
+                enabled = areSwipeActionsEnabled && number.isNotEmpty(),
+                rightIcon = Icons.Rounded.Call,
+                leftIcon = Icons.AutoMirrored.Rounded.Message,
+                onSwipeRight = { onCall(number) },
+                onSwipeLeft = { onMessage(number) },
+            ) {
+                RecentListItem(
+                    group = group,
+                    onClick = { onItemClick(group) },
+                    onLongClick = onItemLongClick?.let { { it(group) } },
+                    onCall = onCall,
+                )
+            }
         },
     )
+}
+
+private val RECENT_HEADER: (RecentGroup) -> String = { group ->
+    DateUtils.getRelativeTimeSpanString(
+        group.latest.dateMillis,
+        System.currentTimeMillis(),
+        DateUtils.DAY_IN_MILLIS,
+    ).toString()
 }

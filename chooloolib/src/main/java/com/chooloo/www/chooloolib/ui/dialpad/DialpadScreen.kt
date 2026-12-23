@@ -16,10 +16,13 @@ import com.chooloo.www.chooloolib.ui.components.Permissioned
 @Composable
 fun DialpadScreen(
     initialNumber: String? = null,
+    showsContacts: Boolean = true,
     dialpadViewModel: DialpadViewModel = hiltViewModel(),
 ) {
     val externalActions = rememberExternalActions()
     val uiState by dialpadViewModel.uiState.collectAsStateWithLifecycle()
+
+    val suggestions by dialpadViewModel.suggestions.collectAsStateWithLifecycle()
 
     LaunchedEffect(key1 = initialNumber) {
         if (!initialNumber.isNullOrEmpty()) {
@@ -35,9 +38,17 @@ fun DialpadScreen(
     ) {
         Dialpad(
             value = uiState.value,
+            isUntraced = uiState.isUntraced,
+            suggestions = if (showsContacts) suggestions else emptyList(),
+            onUntracedClick = dialpadViewModel::onUntracedClick,
+            onSuggestionClick = { it.number?.let(dialpadViewModel::onSuggestionClick) },
             onCallClick = dialpadViewModel::onCallClick,
             onDeleteClick = dialpadViewModel::onDeleteClick,
-            onAddContactClick = { externalActions.createContact(uiState.value) },
+            onAddContactClick = if (showsContacts) {
+                { externalActions.createContact(uiState.value) }
+            } else {
+                null
+            },
             onDeleteLongClick = dialpadViewModel::onDeleteLongClick,
             onKeyClick = dialpadViewModel::onKeyClick,
             onKeyLongClick = dialpadViewModel::onKeyLongClick,

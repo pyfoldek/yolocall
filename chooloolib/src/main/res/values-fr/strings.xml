@@ -45,9 +45,6 @@
     <!--endregion-->
 
     <!--region Preference Titles & Descriptions-->
-    <string name="pref_title_rate">Évaluer</string>
-    <string name="pref_title_email">Nous envoyer un e-mail</string>
-    <string name="pref_title_report_bugs">Signaler un bug</string>
     <string name="pref_title_theme_mode">Thème de l\'application</string>
     <string name="pref_title_default_page">Page par défaut</string>
     <string name="pref_title_dialpad_vibrate">Vibrer à l\'appui sur le clavier</string>
@@ -79,15 +76,12 @@
 
     <string name="settings">Paramètres</string>
     <string name="cd_search">Recherche</string>
-    <string name="action_edit">Modifier</string>
     <string name="action_delete">Supprimer</string>
     <string name="action_block">Bloquer</string>
     <string name="action_call">Appeler</string>
     <string name="action_cancel">Annuler</string>
     <string name="action_grant_access">Autoriser l\'accès</string>
-    <string name="action_less">Moins</string>
     <string name="action_message">Message</string>
-    <string name="action_more">Plus</string>
     <string name="action_open_settings">Ouvrir les paramètres</string>
     <string name="action_unblock">Débloquer</string>
     <string name="add_contact">Ajouter un contact</string>
@@ -137,12 +131,7 @@
     <string name="permission_rationale_contacts">Autorisez l\'accès à vos contacts pour les afficher ici.</string>
     <string name="permission_rationale_phone">Autorisez l\'accès au téléphone pour passer des appels.</string>
     <string name="phones">Numéros</string>
-    <string name="pref_section_about">À propos</string>
-    <string name="pref_section_appearance">Apparence</string>
-    <string name="pref_section_blocking">Blocage</string>
-    <string name="pref_section_dialer">Téléphone</string>
     <string name="pref_title_dialpad_tones">Tonalités du clavier</string>
-    <string name="pref_title_donate">Faire un don</string>
     <string name="pref_title_group_recents">Regrouper les appels récents</string>
     <string name="recent_calls">Historique</string>
     <string name="show_all">Tout afficher</string>

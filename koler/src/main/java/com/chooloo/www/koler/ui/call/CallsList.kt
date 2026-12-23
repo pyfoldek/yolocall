@@ -22,6 +22,7 @@ fun CallsList(
     items: List<Call>,
     onHangupCallClick: (Call) -> Unit,
     onSeparateCallClick: (Call) -> Unit,
+    isMasked: Boolean = false,
 ) {
     ItemList(
         items = items,
@@ -30,7 +31,11 @@ fun CallsList(
         emptyIcon = Icons.Rounded.CallIcon,
         item = { item ->
             ListItem(
-                title = CallLabels.title(item, LocalContext.current, null),
+                title = if (isMasked) {
+                    stringResource(R.string.caller_masked)
+                } else {
+                    CallLabels.title(item, LocalContext.current, null)
+                },
                 subtitle = stringResource(CallLabels.labelRes(item.state)),
                 endContainer = {
                     Row {

@@ -2,6 +2,7 @@ package com.chooloo.www.koler.ui.call
 
 import com.chooloo.www.chooloolib.domain.model.PhoneLookup
 import com.chooloo.www.chooloolib.testing.FakeAudioRepository
+import com.chooloo.www.chooloolib.testing.FakeCallerExtrasRepository
 import com.chooloo.www.chooloolib.testing.FakePhoneRepository
 import com.chooloo.www.chooloolib.testing.FakePreferenceRepository
 import com.chooloo.www.chooloolib.testing.MainDispatcherRule
@@ -33,6 +34,7 @@ class CallViewModelTest {
             FakePhoneRepository(mapOf("111" to lookup)),
             FakeAudioRepository(),
             FakePreferenceRepository(),
+            FakeCallerExtrasRepository(),
             GetPrimaryCall(),
             GetCallsState(),
             SetSpeaker(callRepository),

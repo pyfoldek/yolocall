@@ -2,6 +2,8 @@ package com.chooloo.www.chooloolib.ui.dialpad
 
 import com.chooloo.www.chooloolib.domain.model.Settings
 import com.chooloo.www.chooloolib.testing.FakeAudioRepository
+import com.chooloo.www.chooloolib.testing.FakeCallerExtrasRepository
+import com.chooloo.www.chooloolib.testing.FakeContactRepository
 import com.chooloo.www.chooloolib.testing.FakePreferenceRepository
 import com.chooloo.www.chooloolib.testing.FakeRecentRepository
 import com.chooloo.www.chooloolib.testing.FakeTelecomRepository
@@ -17,11 +19,19 @@ class DialpadViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val audio = FakeAudioRepository()
+    private val extras = FakeCallerExtrasRepository()
     private val telecom = FakeTelecomRepository()
     private val recents = FakeRecentRepository(lastOutgoingNumber = "0501234567")
 
     private fun viewModel(settings: Settings = Settings()) =
-        DialpadViewModel(audio, recents, telecom, FakePreferenceRepository(settings))
+        DialpadViewModel(
+            audio,
+            recents,
+            telecom,
+            FakePreferenceRepository(settings),
+            extras,
+            FakeContactRepository(),
+        )
 
     @Test
     fun `set number keeps only dialable characters`() {
@@ -110,5 +120,18 @@ class DialpadViewModelTest {
 
         assertEquals("+", viewModel.uiState.value.value)
         assertEquals(1, telecom.voicemailCalls)
+    }
+
+    @Test
+    fun `untraced call is remembered once and then switched off`() {
+        val viewModel = viewModel()
+        viewModel.setNumber("123")
+
+        viewModel.onUntracedClick()
+        viewModel.onCallClick()
+        viewModel.onCallClick()
+
+        assertEquals(listOf("123"), extras.traces.map { it.numberKey })
+        assertEquals(2, telecom.calledNumbers.size)
     }
 }

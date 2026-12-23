@@ -3,7 +3,9 @@ package com.chooloo.www.koler.ui.call
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chooloo.www.chooloolib.domain.model.PhoneLookup
+import com.chooloo.www.chooloolib.domain.model.Settings
 import com.chooloo.www.chooloolib.domain.repository.AudioRepository
+import com.chooloo.www.chooloolib.domain.repository.CallerExtrasRepository
 import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
 import com.chooloo.www.koler.domain.enum.AudioRoute
@@ -44,16 +46,19 @@ class CallViewModel @Inject constructor(
     private val phoneRepository: PhoneRepository,
     private val audioRepository: AudioRepository,
     private val preferenceRepository: PreferenceRepository,
+    private val callerExtrasRepository: CallerExtrasRepository,
     private val getPrimaryCall: GetPrimaryCall,
     private val getCallsState: GetCallsState,
     private val setSpeaker: SetSpeaker,
 ) : ViewModel() {
-    enum class Sheet { KEYPAD, ADD_CALL, MANAGE, AUDIO_ROUTE }
+    enum class Sheet { KEYPAD, ADD_CALL, MANAGE, AUDIO_ROUTE, REPLY }
 
     data class UiState(
         val call: Call? = null,
         val calls: List<Call> = emptyList(),
         val caller: PhoneLookup? = null,
+        val note: String? = null,
+        val settings: Settings = Settings(),
         val callsState: CallsState = CallsState.NO_CALLS,
         val elapsedSeconds: Long? = null,
         val audio: CallAudio = CallAudio(),
@@ -71,6 +76,13 @@ class CallViewModel @Inject constructor(
     private val caller = primaryCall.map { it?.number }
         .distinctUntilChanged()
         .mapLatest { number -> number?.let { phoneRepository.lookup(it) } }
+        .onStart { emit(null) }
+
+    private val note = primaryCall.map { it?.number }
+        .distinctUntilChanged()
+        .flatMapLatest { number ->
+            if (number.isNullOrEmpty()) flowOf(null) else callerExtrasRepository.note(number)
+        }
         .onStart { emit(null) }
 
     private val elapsedSeconds = primaryCall.map { call ->
@@ -94,15 +106,17 @@ class CallViewModel @Inject constructor(
         callRepository.calls,
         callRepository.audio,
         combine(callRepository.hasPendingOutgoing, callRepository.canAddCall, ::Pair),
-        combine(caller, elapsedSeconds, ::Pair),
-        localState,
-    ) { calls, audio, (hasPendingOutgoing, canAddCall), (caller, elapsed), local ->
+        combine(caller, note, elapsedSeconds, ::Triple),
+        combine(localState, preferenceRepository.settings, ::Pair),
+    ) { calls, audio, (hasPendingOutgoing, canAddCall), (caller, note, elapsed), (local, settings) ->
         val call = getPrimaryCall(calls)
         val state = getCallsState(calls, hasPendingOutgoing)
         UiState(
             call = call,
             calls = calls,
             caller = caller,
+            note = note,
+            settings = settings,
             callsState = state,
             elapsedSeconds = elapsed,
             audio = audio,
@@ -156,6 +170,14 @@ class CallViewModel @Inject constructor(
 
     fun onHangup() {
         uiState.value.call?.id?.let(callRepository::decline)
+    }
+
+    fun onReplyClick() = showSheet(Sheet.REPLY)
+
+    fun onReply(message: String) {
+        if (message.isBlank()) return
+        uiState.value.call?.id?.let { callRepository.declineWithMessage(it, message.trim()) }
+        onSheetDismiss()
     }
 
     fun onManage() = showSheet(Sheet.MANAGE)

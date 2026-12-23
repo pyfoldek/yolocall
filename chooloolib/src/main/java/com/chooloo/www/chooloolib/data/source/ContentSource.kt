@@ -2,6 +2,7 @@ package com.chooloo.www.chooloolib.data.source
 
 import android.content.ContentResolver
 import android.database.ContentObserver
+import android.net.Uri
 import javax.inject.Inject
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -22,6 +23,17 @@ class ContentSource @Inject constructor(private val contentResolver: ContentReso
             val row = CursorRow(it)
             buildList { while (it.moveToNext()) add(map(row)) }
         }
+    }
+
+    /** Lives as long as the process, so only singletons may use it. */
+    fun onChange(uri: Uri, action: () -> Unit) {
+        contentResolver.registerContentObserver(
+            uri,
+            true,
+            object : ContentObserver(null) {
+                override fun onChange(selfChange: Boolean) = action()
+            },
+        )
     }
 
     fun <T> observeAll(query: ContentQuery, map: (CursorRow) -> T): Flow<List<T>> = callbackFlow {

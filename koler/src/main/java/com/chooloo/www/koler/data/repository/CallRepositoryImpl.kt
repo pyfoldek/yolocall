@@ -59,6 +59,10 @@ class CallRepositoryImpl @Inject constructor(private val callMapper: CallMapper)
         }
     }
 
+    override fun declineWithMessage(callId: String, message: String) = withCall(callId) {
+        reject(true, message)
+    }
+
     override fun hold(callId: String) = withCall(callId) { hold() }
 
     override fun unhold(callId: String) = withCall(callId) { unhold() }
@@ -118,10 +122,12 @@ class CallRepositoryImpl @Inject constructor(private val callMapper: CallMapper)
         return _calls.value.first { it.id == id }
     }
 
-    fun onCallRemoved(call: TelecomCall) {
+    fun onCallRemoved(call: TelecomCall): Call? {
         call.unregisterCallback(callCallback)
-        callIds.remove(call)?.let(telecomCalls::remove)
+        val id = callIds.remove(call)
+        id?.let(telecomCalls::remove)
         publishCalls()
+        return id?.let { callMapper.toCall(call, it) }
     }
 
     fun onPendingOutgoing() {

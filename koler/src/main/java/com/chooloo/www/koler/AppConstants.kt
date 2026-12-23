@@ -1,7 +1,7 @@
 package com.chooloo.www.koler
 
 object AppConstants {
-    const val ACTION_SHOW_MISSED_CALLS = "com.chooloo.www.koler.action.SHOW_MISSED_CALLS"
+    const val ACTION_SHOW_MISSED_CALLS = "org.pyfold.yolocall.action.SHOW_MISSED_CALLS"
 
     const val ACTION_ANSWER = "action_answer"
     const val ACTION_DECLINE = "action_decline"

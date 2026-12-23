@@ -48,6 +48,7 @@ class CallMapper @Inject constructor(private val telecomManager: TelecomManager)
                 if (details.can(Details.CAPABILITY_SEPARATE_FROM_CONFERENCE)) {
                     add(CallCapability.SEPARATE)
                 }
+                if (details.can(Details.CAPABILITY_RESPOND_VIA_TEXT)) add(CallCapability.REPLY)
                 if (call.conferenceableCalls.isNotEmpty() ||
                     details.can(Details.CAPABILITY_MERGE_CONFERENCE)
                 ) {

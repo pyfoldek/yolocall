@@ -17,9 +17,10 @@ fun ContactsScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     filter: String,
-    withFavorites: Boolean = true,
+    areSwipeActionsEnabled: Boolean = false,
     onItemClick: (Contact) -> Unit,
-    onItemLongClick: ((Contact) -> Unit)? = null,
+    onCall: (String) -> Unit,
+    onMessage: (String) -> Unit,
     viewModel: ContactsViewModel = hiltViewModel(),
 ) {
     Permissioned(
@@ -28,16 +29,20 @@ fun ContactsScreen(
         rationaleRes = R.string.permission_rationale_contacts,
     ) {
         val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
         LaunchedEffect(key1 = filter) {
             viewModel.onFilterChanged(filter)
         }
+
         ContactsList(
             modifier = modifier,
             contentPadding = contentPadding,
             items = uiState.items,
-            withFavorites = withFavorites && filter.isEmpty(),
+            withFavorites = filter.isEmpty(),
+            areSwipeActionsEnabled = areSwipeActionsEnabled,
             onItemClick = onItemClick,
-            onItemLongClick = onItemLongClick,
+            onCall = onCall,
+            onMessage = onMessage,
             loadingState = uiState.loadingState,
         )
     }

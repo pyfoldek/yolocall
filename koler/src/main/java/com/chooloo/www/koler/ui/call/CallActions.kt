@@ -4,15 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.chooloo.www.chooloolib.ui.components.RoundAction
+import androidx.compose.ui.unit.dp
+import com.chooloo.www.chooloolib.ui.components.ActionTile
 import com.chooloo.www.chooloolib.ui.theme.Layout
 import com.chooloo.www.chooloolib.ui.theme.Sizes
-import com.chooloo.www.chooloolib.ui.theme.Spacing
 
 @Composable
 fun CallActions(
@@ -21,21 +19,20 @@ fun CallActions(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Spacing.Large),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
         modifier = modifier.fillMaxWidth(),
     ) {
         actions.chunked(Layout.CALL_ACTIONS_PER_ROW).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 row.forEach { action ->
-                    RoundAction(
+                    ActionTile(
                         icon = action.type.icon,
                         label = stringResource(action.type.labelRes),
                         onClick = { onActionClick(action.type) },
                         isHighlighted = action.isActive,
                         enabled = action.isEnabled,
-                        size = Sizes.ButtonLarge,
-                        modifier = Modifier.width(Sizes.CallActionWidth),
+                        height = Sizes.CallTile,
+                        modifier = Modifier.weight(1f),
                     )
                 }
             }

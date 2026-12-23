@@ -3,34 +3,34 @@ package com.chooloo.www.chooloolib.ui.caller
 import android.provider.ContactsContract.CommonDataKinds.Phone as PhoneContract
 import android.text.format.DateUtils
 import androidx.annotation.StringRes
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.automirrored.rounded.Message
+import androidx.compose.material.icons.automirrored.rounded.StickyNote2
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.Chat
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -40,20 +40,25 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.domain.model.Phone
 import com.chooloo.www.chooloolib.domain.model.Recent
 import com.chooloo.www.chooloolib.ui.common.LoadingState
+import com.chooloo.www.chooloolib.ui.components.ActionTile
 import com.chooloo.www.chooloolib.ui.components.Avatar
 import com.chooloo.www.chooloolib.ui.components.Empty
+import com.chooloo.www.chooloolib.ui.components.Group
+import com.chooloo.www.chooloolib.ui.components.GroupRow
+import com.chooloo.www.chooloolib.ui.components.GroupSwitch
 import com.chooloo.www.chooloolib.ui.components.Loading
-import com.chooloo.www.chooloolib.ui.components.RoundAction
-import com.chooloo.www.chooloolib.ui.components.list.HeaderListItem
+import com.chooloo.www.chooloolib.ui.components.TextDialog
 import com.chooloo.www.chooloolib.ui.components.list.ListItem
 import com.chooloo.www.chooloolib.ui.recents.RecentTypeIcon
 import com.chooloo.www.chooloolib.ui.theme.Layout
@@ -70,6 +75,8 @@ fun Caller(
     onCopy: (String) -> Unit,
     onToggleFavorite: () -> Unit,
     onToggleBlocked: () -> Unit,
+    onNoteChange: (String) -> Unit,
+    onToggleUntraced: () -> Unit,
     onEdit: (Long) -> Unit,
     onAddContact: (String?) -> Unit,
     onDelete: () -> Unit,
@@ -81,22 +88,15 @@ fun Caller(
     }
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(Spacing.Medium),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState()),
     ) {
         Header(state, onToggleFavorite, onCopy)
-        Actions(
-            state,
-            onCall,
-            onMessage,
-            onWhatsapp,
-            onEdit,
-            onAddContact,
-            onToggleBlocked,
-            onDelete,
-        )
+        Actions(state, onCall, onMessage, onWhatsapp, onEdit, onAddContact)
+        if (state.history.isNotEmpty()) Stats(state.history)
+        Options(state, onNoteChange, onToggleUntraced, onToggleBlocked, onDelete)
         if (state.details.phones.size > 1) {
             Section(R.string.phones) {
                 state.details.phones.forEach { phone -> PhoneRow(phone, onCall, onMessage, onCopy) }
@@ -105,7 +105,11 @@ fun Caller(
         if (state.details.emails.isNotEmpty()) {
             Section(R.string.emails) {
                 state.details.emails.forEach { email ->
-                    ListItem(title = email, onClick = { onEmail(email) })
+                    ListItem(
+                        title = email,
+                        containerColor = Color.Transparent,
+                        onClick = { onEmail(email) },
+                    )
                 }
             }
         }
@@ -132,7 +136,7 @@ private fun Header(
             Avatar(name = state.name, photoUri = state.contact?.photoUri, size = Sizes.AvatarLarge)
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.headlineMedium,
                 textAlign = TextAlign.Center,
             )
             state.details.organization?.let {
@@ -181,13 +185,6 @@ private fun NumberChip(number: String, phones: List<Phone>, onCopy: (String) -> 
     )
 }
 
-private class CallerAction(
-    val icon: ImageVector,
-    val label: String,
-    val isPrimary: Boolean = false,
-    val onClick: () -> Unit,
-)
-
 @Composable
 private fun Actions(
     state: CallerViewModel.UiState,
@@ -196,101 +193,137 @@ private fun Actions(
     onWhatsapp: (String) -> Unit,
     onEdit: (Long) -> Unit,
     onAddContact: (String?) -> Unit,
-    onToggleBlocked: () -> Unit,
-    onDelete: () -> Unit,
 ) {
-    var isExpanded by rememberSaveable { mutableStateOf(false) }
     val number = state.number?.takeIf { state.hasNumber }
     val contact = state.contact
-
-    val primary = buildList {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
         number?.let {
-            add(
-                CallerAction(
-                    Icons.Rounded.Call,
-                    stringResource(R.string.action_call),
-                    isPrimary = true,
-                ) {
-                    onCall(it)
-                },
+            ActionTile(
+                icon = Icons.Rounded.Call,
+                label = stringResource(R.string.action_call),
+                onClick = { onCall(it) },
+                isHighlighted = true,
+                modifier = Modifier.weight(1f),
             )
-            add(
-                CallerAction(
-                    Icons.AutoMirrored.Rounded.Message,
-                    stringResource(R.string.action_message),
-                ) {
-                    onMessage(it)
-                },
+            ActionTile(
+                icon = Icons.AutoMirrored.Rounded.Message,
+                label = stringResource(R.string.action_message_short),
+                onClick = { onMessage(it) },
+                modifier = Modifier.weight(1f),
             )
         }
         state.details.whatsappNumber?.let {
-            add(
-                CallerAction(Icons.Rounded.Chat, stringResource(R.string.type_label_whatsapp)) {
-                    onWhatsapp(it)
-                },
+            ActionTile(
+                icon = Icons.AutoMirrored.Rounded.Chat,
+                label = stringResource(R.string.type_label_whatsapp),
+                onClick = { onWhatsapp(it) },
+                modifier = Modifier.weight(1f),
             )
         }
         if (contact != null) {
-            add(
-                CallerAction(Icons.Rounded.Edit, stringResource(R.string.action_edit)) {
-                    onEdit(contact.id)
-                },
+            ActionTile(
+                icon = Icons.Rounded.Edit,
+                label = stringResource(R.string.action_edit_short),
+                onClick = { onEdit(contact.id) },
+                modifier = Modifier.weight(1f),
             )
         } else {
-            add(
-                CallerAction(Icons.Rounded.PersonAdd, stringResource(R.string.add_contact)) {
-                    onAddContact(number)
-                },
+            ActionTile(
+                icon = Icons.Rounded.PersonAdd,
+                label = stringResource(R.string.action_save),
+                onClick = { onAddContact(number) },
+                modifier = Modifier.weight(1f),
             )
         }
     }
-    val extra = buildList {
-        state.isBlocked?.let { isBlocked ->
-            add(
-                CallerAction(
-                    Icons.Rounded.Block,
-                    stringResource(
-                        if (isBlocked) R.string.action_unblock else R.string.action_block,
-                    ),
-                    onClick = onToggleBlocked,
-                ),
-            )
-        }
-        if (contact != null) {
-            add(
-                CallerAction(
-                    Icons.Rounded.DeleteOutline,
-                    stringResource(R.string.action_delete),
-                    onClick = onDelete,
-                ),
-            )
-        }
-    }
-    val toggle = CallerAction(
-        icon = if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.MoreHoriz,
-        label = stringResource(if (isExpanded) R.string.action_less else R.string.action_more),
-    ) { isExpanded = !isExpanded }
-    val visible = when {
-        extra.isEmpty() -> primary
-        isExpanded -> primary + extra + toggle
-        else -> primary + toggle
-    }
+}
 
-    FlowRow(
-        maxItemsInEachRow = Layout.CALLER_ACTIONS_PER_ROW,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.Large, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(Spacing.Medium),
-        modifier = Modifier
-            .fillMaxWidth()
-            .animateContentSize(),
-    ) {
-        visible.forEach {
-            RoundAction(
-                icon = it.icon,
-                label = it.label,
-                onClick = it.onClick,
-                isHighlighted = it.isPrimary,
+@Composable
+private fun Options(
+    state: CallerViewModel.UiState,
+    onNoteChange: (String) -> Unit,
+    onToggleUntraced: () -> Unit,
+    onToggleBlocked: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    var isNoteEditing by rememberSaveable { mutableStateOf(false) }
+    if (!state.hasNumber && state.contact == null) return
+    Group {
+        if (state.hasNumber) {
+            GroupRow(
+                icon = Icons.AutoMirrored.Rounded.StickyNote2,
+                title = stringResource(R.string.note),
+                subtitle = state.extras.note.ifEmpty { stringResource(R.string.note_explain) },
+                onClick = { isNoteEditing = true },
             )
+            GroupSwitch(
+                icon = Icons.Rounded.VisibilityOff,
+                title = stringResource(R.string.untraced),
+                subtitle = stringResource(R.string.untraced_explain),
+                value = state.extras.isUntraced,
+                onChange = { onToggleUntraced() },
+            )
+        }
+        state.isBlocked?.let { isBlocked ->
+            GroupRow(
+                icon = Icons.Rounded.Block,
+                title = stringResource(
+                    if (isBlocked) R.string.action_unblock else R.string.action_block,
+                ),
+                onClick = onToggleBlocked,
+            )
+        }
+        if (state.contact != null) {
+            GroupRow(
+                icon = Icons.Rounded.DeleteOutline,
+                title = stringResource(R.string.action_delete),
+                tint = MaterialTheme.colorScheme.error,
+                onClick = onDelete,
+            )
+        }
+    }
+    if (isNoteEditing) {
+        TextDialog(
+            title = stringResource(R.string.note),
+            hint = stringResource(R.string.note_hint),
+            initial = state.extras.note,
+            onSave = onNoteChange,
+            onDismiss = { isNoteEditing = false },
+        )
+    }
+}
+
+/** How often and how long you talk, counted from the call log on the phone. */
+@Composable
+private fun Stats(history: List<Recent>) {
+    val answered = history.filter { it.durationSeconds > 0 }
+    val stats = listOf(
+        history.size.toString() to R.string.stats_calls,
+        DateUtils.formatElapsedTime(answered.sumOf { it.durationSeconds }) to R.string.stats_total,
+        DateUtils.formatElapsedTime(answered.maxOfOrNull { it.durationSeconds } ?: 0) to
+            R.string.stats_longest,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        stats.forEach { (value, labelRes) ->
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                modifier = Modifier.weight(1f),
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.padding(vertical = 12.dp, horizontal = Spacing.Small),
+                ) {
+                    Text(value, style = MaterialTheme.typography.titleLarge, maxLines = 1)
+                    Text(
+                        text = stringResource(labelRes),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
     }
 }
@@ -305,6 +338,7 @@ private fun PhoneRow(
     val resources = LocalResources.current
     ListItem(
         title = phone.number,
+        containerColor = Color.Transparent,
         subtitle = PhoneContract.getTypeLabel(resources, phone.type, phone.label).toString(),
         onClick = { onCall(phone.number) },
         onLongClick = { onCopy(phone.number) },
@@ -333,6 +367,8 @@ private fun History(history: List<Recent>, onCall: (String) -> Unit, onCopy: (St
             val duration =
                 recent.durationSeconds.takeIf { it > 0 }?.let(DateUtils::formatElapsedTime)
             ListItem(
+                minHeight = 56.dp,
+                containerColor = Color.Transparent,
                 title = listOfNotNull(time, duration).joinToString(" · "),
                 onClick = { onCall(recent.number) },
                 onLongClick = { onCopy(recent.number) },
@@ -354,8 +390,5 @@ private fun History(history: List<Recent>, onCall: (String) -> Unit, onCopy: (St
 
 @Composable
 private fun Section(@StringRes titleRes: Int, content: @Composable () -> Unit) {
-    Column {
-        HeaderListItem(header = stringResource(titleRes))
-        content()
-    }
+    Group(title = stringResource(titleRes)) { content() }
 }

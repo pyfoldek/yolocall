@@ -19,9 +19,9 @@
     <!--endregion-->
 
     <!--region Call Actions-->
-    <string name="call_action_mute">Отключить микрофон</string>
-    <string name="call_action_unmute">Включить микрофон</string>
-    <string name="call_action_speaker">Динамик</string>
+    <string name="call_action_mute">Без звука</string>
+    <string name="call_action_unmute">Со звуком</string>
+    <string name="call_action_speaker">Громкая</string>
     <string name="call_action_speaker_off">Отключить динамик</string>
     <!--endregion-->
 
@@ -50,15 +50,12 @@
     <!--endregion-->
 
     <!--region Preference Titles & Descriptions-->
-    <string name="pref_title_rate">Оценить</string>
-    <string name="pref_title_email">Напишите нам Email</string>
-    <string name="pref_title_report_bugs">Сообщить об ошибке</string>
     <string name="pref_title_theme_mode">Тема</string>
-    <string name="pref_title_default_page">Главная страница</string>
-    <string name="pref_title_group_recents">Группировать похожие недавние</string>
+    <string name="pref_title_default_page">Открывать сначала</string>
+    <string name="pref_title_group_recents">Складывать звонки одного номера</string>
     <string name="pref_title_dialpad_tones">Звук при наборе номера</string>
     <string name="pref_title_dialpad_vibrate">Вибрация при наборе</string>
-    <string name="pref_title_manage_blocked">Управление заблокированными номерами</string>
+    <string name="pref_title_manage_blocked">Заблокированные номера</string>
     <!--endregion-->
 
     <!--region Hints & Messages-->
@@ -85,18 +82,15 @@
 
     <string name="settings">Настройки</string>
     <string name="cd_search">Поиск</string>
-    <string name="action_edit">Редактировать</string>
     <string name="action_delete">Удалить</string>
     <string name="action_block">Заблокировать</string>
     <string name="action_cancel">Отмена</string>
     <string name="action_clear_recents">Удалить все недавние вызовы</string>
     <string name="action_grant_access">Разрешить доступ</string>
-    <string name="action_less">Меньше</string>
     <string name="action_message">Сообщение</string>
-    <string name="action_more">Ещё</string>
     <string name="action_open_settings">Открыть настройки</string>
     <string name="action_unblock">Разблокировать</string>
-    <string name="call_action_add_call">Добавить вызов</string>
+    <string name="call_action_add_call">Добавить</string>
     <string name="call_action_hold">Удержание</string>
     <string name="call_action_keypad">Клавиатура</string>
     <string name="call_action_merge">Объединить</string>
@@ -120,7 +114,7 @@
     <string name="confirm_delete_contact">Контакт будет удалён с этого устройства и из синхронизированных аккаунтов.</string>
     <string name="confirm_delete_contact_title">Удалить этот контакт?</string>
     <string name="contact_unknown_name">Неизвестно</string>
-    <string name="dialer">Телефон</string>
+    <string name="dialer">Набор</string>
     <string name="emails">Эл. почта</string>
     <string name="error_call_failed">Не удалось позвонить</string>
     <string name="error_caller_not_found">Абонент не найден</string>
@@ -143,11 +137,6 @@
     <string name="permission_rationale_contacts">Разрешите доступ к контактам, чтобы видеть их здесь.</string>
     <string name="permission_rationale_phone">Разрешите доступ к телефону, чтобы звонить.</string>
     <string name="phones">Номера</string>
-    <string name="pref_section_about">О приложении</string>
-    <string name="pref_section_appearance">Оформление</string>
-    <string name="pref_section_blocking">Блокировка</string>
-    <string name="pref_section_dialer">Телефон</string>
-    <string name="pref_title_donate">Поддержать</string>
     <string name="recent_calls">История</string>
     <string name="show_all">Показать все</string>
     <string name="show_less">Свернуть</string>
@@ -157,4 +146,112 @@
         <item quantity="many">%d пропущенных вызовов</item>
         <item quantity="other">%d пропущенного вызова</item>
     </plurals>
+
+    <string name="action_save">Сохранить</string>
+    <string name="action_message_short">Написать</string>
+    <string name="action_edit_short">Изменить</string>
+    <string name="cd_back">Назад</string>
+    <string name="error_caller_change_failed">Не удалось сохранить изменение</string>
+    <string name="recents_filter_all">Все</string>
+    <string name="recents_filter_missed">Пропущенные</string>
+    <string name="recents_filter_strangers">Незнакомые</string>
+    <string name="cd_untraced_call">Звонок без следа</string>
+    <string name="untraced_call_hint">Этот звонок не останется в истории</string>
+    <string name="note">Заметка</string>
+    <string name="note_explain">Появится на экране, когда этот номер позвонит</string>
+    <string name="note_hint">Кто это и о чём</string>
+    <string name="untraced">Не оставлять следов</string>
+    <string name="untraced_explain">Звонки с этим номером исчезают из истории</string>
+    <string name="stats_calls">звонков</string>
+    <string name="stats_total">всего</string>
+    <string name="stats_longest">самый долгий</string>
+    <string name="settings_look">Оформление</string>
+    <string name="settings_look_explain">Цвет, форма, плотность</string>
+    <string name="settings_privacy">Приватность</string>
+    <string name="settings_privacy_explain">Замок, история, экран блокировки</string>
+    <string name="settings_shield">Щит</string>
+    <string name="settings_shield_explain">Незнакомые, скрытые номера, спам</string>
+    <string name="settings_calls">Звонки</string>
+    <string name="settings_calls_explain">Ответ, свайпы, набор номера</string>
+    <string name="settings_about">О приложении</string>
+    <string name="settings_about_explain">Версия и исходный код</string>
+    <string name="look_color">Цвет</string>
+    <string name="look_amoled">Чёрный фон</string>
+    <string name="look_amoled_explain">Для AMOLED-экранов в тёмной теме</string>
+    <string name="look_shape">Форма</string>
+    <string name="look_density">Размер строк</string>
+    <string name="density_compact">Плотно</string>
+    <string name="density_normal">Обычно</string>
+    <string name="density_large">Крупно</string>
+    <string name="look_corners">Скругление</string>
+    <string name="corners_soft">Мягкое</string>
+    <string name="corners_round">Круглое</string>
+    <string name="corners_max">Максимум</string>
+    <string name="look_avatar">Форма аватара</string>
+    <string name="avatar_circle">Круг</string>
+    <string name="avatar_squircle">Скруглённый квадрат</string>
+    <string name="avatar_cookie">Печенье</string>
+    <string name="avatar_flower">Цветок</string>
+    <string name="look_call_screen">Экран звонка</string>
+    <string name="look_call_background">Фон</string>
+    <string name="call_background_gradient">Градиент</string>
+    <string name="call_background_photo">Фото</string>
+    <string name="call_background_plain">Ровный</string>
+    <string name="preview_first">Мама</string>
+    <string name="preview_second">Курьер</string>
+    <string name="accent_system">Цвета обоев</string>
+    <string name="accent_violet">Фиолетовый</string>
+    <string name="accent_blue">Синий</string>
+    <string name="accent_teal">Бирюзовый</string>
+    <string name="accent_green">Зелёный</string>
+    <string name="accent_yellow">Жёлтый</string>
+    <string name="accent_orange">Оранжевый</string>
+    <string name="accent_red">Красный</string>
+    <string name="accent_pink">Розовый</string>
+    <string name="accent_mono">Без цвета</string>
+    <string name="privacy_lock">Замок на приложении</string>
+    <string name="privacy_lock_explain">Отпечаток, лицо или пароль экрана. Входящие работают как обычно</string>
+    <string name="privacy_lock_unavailable">Сначала включите блокировку экрана в настройках телефона</string>
+    <string name="privacy_secure">Прятать экран</string>
+    <string name="privacy_secure_explain">Запрет скриншотов и пустая карточка в списке приложений</string>
+    <string name="privacy_hide_caller">Прятать имя при блокировке</string>
+    <string name="privacy_hide_caller_explain">На заблокированном телефоне не видно, кто звонит</string>
+    <string name="privacy_history">История звонков</string>
+    <string name="privacy_retention">Хранить историю</string>
+    <string name="privacy_retention_explain">Старые звонки удаляются из общего журнала телефона</string>
+    <string name="retention_forever">Всегда</string>
+    <string name="retention_days">%d дн</string>
+    <string name="confirm_retention">Звонки старше %d дн. удалятся сейчас и будут удаляться дальше. Вернуть их нельзя.</string>
+    <string name="privacy_offline">Без интернета</string>
+    <string name="privacy_offline_explain">У приложения нет разрешения на доступ в сеть: контакты, история и заметки не могут уйти с телефона</string>
+    <string name="shield_strangers">Номера не из контактов</string>
+    <string name="shield_strangers_explain">С таких номеров звонят и курьеры, и больницы</string>
+    <string name="shield_hidden">Скрытые номера</string>
+    <string name="screening_ring">Звонить</string>
+    <string name="screening_silence">Без звука</string>
+    <string name="screening_reject">Сбросить</string>
+    <string name="shield_repeat">Пропускать повторный звонок</string>
+    <string name="shield_repeat_explain">Если незнакомый перезвонит за 3 минуты, телефон зазвонит</string>
+    <string name="shield_prefixes">Блокировка</string>
+    <string name="shield_add_prefix">Блокировать по началу номера</string>
+    <string name="shield_add_prefix_explain">Контакты всё равно дозвонятся</string>
+    <string name="calls_answer">Как отвечать</string>
+    <string name="answer_buttons">Кнопки</string>
+    <string name="answer_slide">Свайп</string>
+    <string name="calls_flip">Перевернуть, чтобы заглушить</string>
+    <string name="calls_flip_explain">Положите звонящий телефон экраном вниз, и он замолчит</string>
+    <string name="calls_swipe">Свайпы в списках</string>
+    <string name="calls_swipe_explain">Вправо звонок, влево сообщение</string>
+    <string name="about_version">Версия %s</string>
+    <string name="about_koler">На основе Koler</string>
+    <string name="about_koler_explain">Открытый код, лицензия GPL v3</string>
+    <string name="call_reply">Ответить сообщением</string>
+    <string name="call_reply_own">Свой текст</string>
+    <string name="reply_later">Не могу говорить, перезвоню</string>
+    <string name="reply_text_me">Напишите сообщением</string>
+    <string name="reply_on_my_way">Уже еду</string>
+    <string name="slide_hint">Влево сбросить, вправо ответить</string>
+    <string name="caller_masked">Имя скрыто</string>
+    <string name="lock_title">YoloCall под замком</string>
+    <string name="lock_unlock">Разблокировать</string>
 </resources>

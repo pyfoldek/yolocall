@@ -41,9 +41,6 @@
     <!--endregion-->
 
     <!--region Preference Titles & Descriptions-->
-    <string name="pref_title_rate">Vota</string>
-    <string name="pref_title_email">Inviaci un\'email</string>
-    <string name="pref_title_report_bugs">Segnala Bug</string>
     <string name="pref_title_theme_mode">Modalità Tema</string>
     <string name="pref_title_default_page">Pagina Predefinita</string>
     <string name="pref_title_dialpad_tones">Toni del tastierino al clic</string>
@@ -78,11 +75,8 @@
     <string name="action_cancel">Annulla</string>
     <string name="action_clear_recents">Elimina tutte le chiamate recenti</string>
     <string name="action_delete">Elimina</string>
-    <string name="action_edit">Modifica</string>
     <string name="action_grant_access">Consenti accesso</string>
-    <string name="action_less">Meno</string>
     <string name="action_message">Messaggio</string>
-    <string name="action_more">Altro</string>
     <string name="action_open_settings">Apri impostazioni</string>
     <string name="action_unblock">Sblocca</string>
     <string name="add_contact">Aggiungi contatto</string>
@@ -135,11 +129,6 @@
     <string name="permission_rationale_contacts">Consenti l\'accesso ai contatti per vederli qui.</string>
     <string name="permission_rationale_phone">Consenti l\'accesso al telefono per effettuare chiamate.</string>
     <string name="phones">Numeri</string>
-    <string name="pref_section_about">Informazioni</string>
-    <string name="pref_section_appearance">Aspetto</string>
-    <string name="pref_section_blocking">Blocco</string>
-    <string name="pref_section_dialer">Telefono</string>
-    <string name="pref_title_donate">Dona</string>
     <string name="pref_title_group_recents">Raggruppa recenti</string>
     <string name="recent_calls">Cronologia</string>
     <string name="show_all">Mostra tutto</string>

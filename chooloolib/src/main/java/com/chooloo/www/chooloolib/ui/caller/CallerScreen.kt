@@ -46,6 +46,8 @@ fun CallerScreen(
                 isBlockConfirming = true
             }
         },
+        onNoteChange = viewModel::onNoteChange,
+        onToggleUntraced = viewModel::onToggleUntraced,
         onEdit = externalActions::editContact,
         onAddContact = externalActions::createContact,
         onDelete = { isDeleteConfirming = true },

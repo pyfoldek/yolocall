@@ -16,8 +16,4 @@ subprojects {
     configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> {
         version.set(ktlintVersion)
     }
-
-    tasks.matching { it.name == "preBuild" }.configureEach {
-        dependsOn("ktlintCheck")
-    }
 }

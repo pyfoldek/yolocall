@@ -1,6 +1,5 @@
 package com.chooloo.www.koler.ui.call
 
-import android.app.KeyguardManager
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
@@ -42,7 +41,6 @@ class CallActivity : BaseActivity() {
     private fun showWhenLocked() {
         setShowWhenLocked(true)
         setTurnScreenOn(true)
-        getSystemService(KeyguardManager::class.java).requestDismissKeyguard(this, null)
     }
 
     private fun showKeypadIfRequested(intent: Intent) {

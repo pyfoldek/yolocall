@@ -8,7 +8,10 @@ import com.chooloo.www.chooloolib.domain.enum.Page
 import com.chooloo.www.chooloolib.domain.model.PhoneLookup
 import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
+import com.chooloo.www.chooloolib.domain.repository.TelecomRepository
+import com.chooloo.www.chooloolib.domain.usecase.SweepHistory
 import com.chooloo.www.chooloolib.ui.caller.CallerTarget
+import com.chooloo.www.chooloolib.ui.common.UserMessage
 import com.chooloo.www.chooloolib.ui.home.HomeSearch
 import com.chooloo.www.koler.domain.enum.CallState
 import com.chooloo.www.koler.domain.model.Call
@@ -36,10 +39,12 @@ class MainViewModel @Inject constructor(
     private val preferenceRepository: PreferenceRepository,
     private val callRepository: CallRepository,
     private val clearMissedCalls: ClearMissedCalls,
+    private val telecomRepository: TelecomRepository,
+    private val sweepHistory: SweepHistory,
     phoneRepository: PhoneRepository,
     getPrimaryCall: GetPrimaryCall,
 ) : ViewModel() {
-    enum class Tab { RECENTS, CONTACTS }
+    enum class Tab { RECENTS, CONTACTS, SETTINGS }
 
     data class OngoingCall(val call: Call, val caller: PhoneLookup?)
 
@@ -50,13 +55,13 @@ class MainViewModel @Inject constructor(
         val isSearching: Boolean = false,
         val searchText: String = "",
         val selectedCaller: CallerTarget? = null,
-        val isSettingsOpen: Boolean = false,
+        val message: UserMessage? = null,
     )
 
     private data class TransientState(
         val dialNumber: String? = null,
         val selectedCaller: CallerTarget? = null,
-        val isSettingsOpen: Boolean = false,
+        val message: UserMessage? = null,
     )
 
     private val tab = savedStateHandle.getStateFlow<Tab?>(KEY_TAB, null)
@@ -85,7 +90,7 @@ class MainViewModel @Inject constructor(
             isSearching,
             searchText,
             transient.selectedCaller,
-            transient.isSettingsOpen,
+            transient.message,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UiState())
 
@@ -101,6 +106,10 @@ class MainViewModel @Inject constructor(
 
     init {
         closeDialSheetsWhenCallStarts()
+        viewModelScope.launch {
+            runCatching { sweepHistory() }
+                .onFailure { Log.e(TAG, "Failed sweeping the call log", it) }
+        }
         viewModelScope.launch {
             if (tab.value != null) return@launch
             val defaultPage = preferenceRepository.settings.first().defaultPage
@@ -134,6 +143,7 @@ class MainViewModel @Inject constructor(
     }
 
     fun onTabSelected(tab: Tab) {
+        if (tab == Tab.SETTINGS) search.close()
         savedStateHandle[KEY_TAB] = tab
     }
 
@@ -154,12 +164,17 @@ class MainViewModel @Inject constructor(
         transientState.update { it.copy(selectedCaller = null) }
     }
 
-    fun onSettingsOpen() {
-        transientState.update { it.copy(isSettingsOpen = true) }
+    fun onCall(number: String) {
+        viewModelScope.launch {
+            runCatching { telecomRepository.callNumber(number) }.onFailure { error ->
+                Log.e(TAG, "Call failed", error)
+                transientState.update { it.copy(message = UserMessage.CALL_FAILED) }
+            }
+        }
     }
 
-    fun onSettingsClose() {
-        transientState.update { it.copy(isSettingsOpen = false) }
+    fun onMessageShown() {
+        transientState.update { it.copy(message = null) }
     }
 
     private fun closeDialSheetsWhenCallStarts() {

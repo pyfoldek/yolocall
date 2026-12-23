@@ -3,11 +3,11 @@ package com.chooloo.www.chooloolib.ui.preferences
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.chooloo.www.chooloolib.domain.enum.Page
-import com.chooloo.www.chooloolib.domain.enum.ThemeMode
+import com.chooloo.www.chooloolib.domain.enum.HistoryRetention
 import com.chooloo.www.chooloolib.domain.model.Settings
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
 import com.chooloo.www.chooloolib.domain.repository.RecentRepository
+import com.chooloo.www.chooloolib.domain.usecase.SweepHistory
 import com.chooloo.www.chooloolib.ui.common.UserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 class PreferencesViewModel @Inject constructor(
     private val recentRepository: RecentRepository,
     private val preferenceRepository: PreferenceRepository,
+    private val sweepHistory: SweepHistory,
 ) : ViewModel() {
     val settings: StateFlow<Settings?> =
         preferenceRepository.settings.stateIn(
@@ -33,16 +34,16 @@ class PreferencesViewModel @Inject constructor(
     private val _message = MutableStateFlow<UserMessage?>(null)
     val message: StateFlow<UserMessage?> = _message.asStateFlow()
 
-    fun onDefaultPage(page: Page) = update { setDefaultPage(page) }
+    fun update(change: (Settings) -> Settings) {
+        viewModelScope.launch { preferenceRepository.update(change) }
+    }
 
-    fun onThemeMode(themeMode: ThemeMode) = update { setThemeMode(themeMode) }
-
-    fun onIsGroupRecentsEnabled(isEnabled: Boolean) = update { setIsGroupRecentsEnabled(isEnabled) }
-
-    fun onIsDialpadTonesEnabled(isEnabled: Boolean) = update { setIsDialpadTonesEnabled(isEnabled) }
-
-    fun onIsDialpadVibrateEnabled(isEnabled: Boolean) = update {
-        setIsDialpadVibrateEnabled(isEnabled)
+    fun onHistoryRetentionSelected(retention: HistoryRetention) {
+        viewModelScope.launch {
+            preferenceRepository.update { it.copy(historyRetention = retention) }
+            runCatching { sweepHistory() }
+                .onFailure { Log.e(TAG, "Failed sweeping the call log", it) }
+        }
     }
 
     fun onClearRecentsClick() {
@@ -57,10 +58,6 @@ class PreferencesViewModel @Inject constructor(
 
     fun onMessageShown() {
         _message.value = null
-    }
-
-    private fun update(change: suspend PreferenceRepository.() -> Unit) {
-        viewModelScope.launch { preferenceRepository.change() }
     }
 
     private companion object {

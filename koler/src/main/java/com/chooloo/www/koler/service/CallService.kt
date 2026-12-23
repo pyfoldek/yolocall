@@ -10,8 +10,10 @@ import android.telecom.CallAudioState
 import android.telecom.InCallService
 import android.telecom.TelecomManager
 import com.chooloo.www.koler.data.repository.CallRepositoryImpl
+import com.chooloo.www.koler.device.FlipToSilence
 import com.chooloo.www.koler.device.ProximityScreenLock
 import com.chooloo.www.koler.domain.enum.CallState
+import com.chooloo.www.koler.domain.usecase.ForgetCall
 import com.chooloo.www.koler.notification.CallNotification
 import com.chooloo.www.koler.ui.call.CallActivity
 import dagger.hilt.android.AndroidEntryPoint
@@ -25,14 +27,20 @@ class CallService : InCallService() {
 
     @Inject lateinit var proximityScreenLock: ProximityScreenLock
 
+    @Inject lateinit var flipToSilence: FlipToSilence
+
+    @Inject lateinit var forgetCall: ForgetCall
+
     override fun onCreate() {
         super.onCreate()
         callRepository.onServiceCreated(this)
         callNotification.attach(this)
         proximityScreenLock.attach()
+        flipToSilence.attach()
     }
 
     override fun onDestroy() {
+        flipToSilence.detach()
         proximityScreenLock.detach()
         callNotification.detach(this)
         callRepository.onServiceDestroyed(this)
@@ -61,7 +69,8 @@ class CallService : InCallService() {
 
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
-        callRepository.onCallRemoved(call)
+        val removedCall = callRepository.onCallRemoved(call)
+        forgetCall.onCallEnded(removedCall?.number, call.details.creationTimeMillis)
     }
 
     override fun onCanAddCallChanged(canAddCall: Boolean) {

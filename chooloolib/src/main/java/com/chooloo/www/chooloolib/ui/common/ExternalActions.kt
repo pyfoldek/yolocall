@@ -26,13 +26,6 @@ fun rememberExternalActions(): ExternalActions {
 class ExternalActions(private val context: Context) {
     fun openUrl(url: String) = launch(Intent(Intent.ACTION_VIEW, url.toUri()))
 
-    fun openStoreListing() = openUrl("market://details?id=${context.packageName}")
-
-    fun sendSupportEmail() = launch(
-        Intent(Intent.ACTION_SENDTO, "mailto:".toUri())
-            .putExtra(Intent.EXTRA_EMAIL, arrayOf(context.getString(R.string.support_email))),
-    )
-
     fun sendEmail(address: String) = launch(Intent(Intent.ACTION_SENDTO, "mailto:$address".toUri()))
 
     fun openSms(number: String) = launch(

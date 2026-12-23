@@ -8,5 +8,6 @@ enum class UserMessage(@StringRes val textRes: Int) {
     CONTACT_DELETION_FAILED(R.string.error_contact_deletion_failed),
     CONTACT_FAVORITE_CHANGE_FAILED(R.string.error_contact_favorite_change_failed),
     CONTACT_BLOCK_CHANGE_FAILED(R.string.error_contact_block_change_failed),
+    CALLER_CHANGE_FAILED(R.string.error_caller_change_failed),
     CLEAR_RECENTS_FAILED(R.string.error_clear_recents_failed),
 }

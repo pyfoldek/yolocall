@@ -2,10 +2,8 @@
 <resources>
 
     <!--region App & Config (non-translatable)-->
-    <string name="app_name" translatable="false">Koler</string>
-    <string name="support_email" translatable="false">choolookulu@gmail.com</string>
-    <string name="app_bug_reporting_url" translatable="false">https://github.com/Chooloo/call_manage/issues</string>
-    <string name="donation_link" translatable="false">https://www.paypal.com/paypalme/theroeiedri?locale.x=en_US</string>
+    <string name="app_name" translatable="false">YoloCall</string>
+    <string name="koler_url" translatable="false">https://github.com/Chooloo/koler</string>
     <!--endregion-->
 
     <!--region Preference Keys (non-translatable)-->
@@ -74,10 +72,6 @@
     <!--endregion-->
 
     <!--region Preference Titles & Descriptions-->
-    <string name="pref_title_rate">Rate</string>
-    <string name="pref_title_donate">Donate</string>
-    <string name="pref_title_email">Email Us</string>
-    <string name="pref_title_report_bugs">Report Bugs</string>
     <string name="pref_title_theme_mode">Theme Mode</string>
     <string name="pref_title_default_page">Default Page</string>
     <string name="pref_title_group_recents">Group recents</string>
@@ -144,7 +138,6 @@
     <string name="cd_close_search">Close search</string>
     <string name="cd_dialpad">Dialpad</string>
     <string name="action_message">Message</string>
-    <string name="action_edit">Edit</string>
     <string name="action_block">Block</string>
     <string name="action_unblock">Unblock</string>
     <string name="action_delete">Delete</string>
@@ -158,12 +151,6 @@
     <string name="error_call_failed">Couldn\'t place the call</string>
     <string name="error_loading_failed">Couldn\'t load this list</string>
     <string name="error_clear_recents_failed">Couldn\'t clear recent calls</string>
-    <string name="action_more">More</string>
-    <string name="pref_section_appearance">Appearance</string>
-    <string name="pref_section_dialer">Dialer</string>
-    <string name="pref_section_blocking">Blocking</string>
-    <string name="pref_section_about">About</string>
-    <string name="action_less">Less</string>
     <string name="confirm_block_title">Block this number?</string>
     <string name="confirm_block">Calls and messages from this number will be blocked.</string>
     <string name="permission_rationale_contacts">Allow access to your contacts to show them here.</string>
@@ -171,4 +158,112 @@
     <string name="permission_rationale_phone">Allow phone access to place calls.</string>
     <string name="action_grant_access">Grant access</string>
     <string name="action_open_settings">Open settings</string>
+
+    <string name="action_save">Save</string>
+    <string name="action_message_short">Text</string>
+    <string name="action_edit_short">Edit</string>
+    <string name="cd_back">Back</string>
+    <string name="error_caller_change_failed">Couldn\'t save the change</string>
+    <string name="recents_filter_all">All</string>
+    <string name="recents_filter_missed">Missed</string>
+    <string name="recents_filter_strangers">Strangers</string>
+    <string name="cd_untraced_call">Call without a trace</string>
+    <string name="untraced_call_hint">This call won\'t stay in history</string>
+    <string name="note">Note</string>
+    <string name="note_explain">Shown when this number calls</string>
+    <string name="note_hint">Who is it, what about</string>
+    <string name="untraced">Leave no traces</string>
+    <string name="untraced_explain">Calls with this number disappear from history</string>
+    <string name="stats_calls">calls</string>
+    <string name="stats_total">in total</string>
+    <string name="stats_longest">longest</string>
+    <string name="settings_look">Appearance</string>
+    <string name="settings_look_explain">Colour, shape, density</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_privacy_explain">Lock, history, lock screen</string>
+    <string name="settings_shield">Shield</string>
+    <string name="settings_shield_explain">Strangers, hidden numbers, spam</string>
+    <string name="settings_calls">Calls</string>
+    <string name="settings_calls_explain">Answering, swipes, keypad</string>
+    <string name="settings_about">About</string>
+    <string name="settings_about_explain">Version and source</string>
+    <string name="look_color">Colour</string>
+    <string name="look_amoled">Black background</string>
+    <string name="look_amoled_explain">For AMOLED screens in the dark theme</string>
+    <string name="look_shape">Shape</string>
+    <string name="look_density">Row size</string>
+    <string name="density_compact">Compact</string>
+    <string name="density_normal">Normal</string>
+    <string name="density_large">Large</string>
+    <string name="look_corners">Corners</string>
+    <string name="corners_soft">Soft</string>
+    <string name="corners_round">Round</string>
+    <string name="corners_max">Maximum</string>
+    <string name="look_avatar">Avatar shape</string>
+    <string name="avatar_circle">Circle</string>
+    <string name="avatar_squircle">Squircle</string>
+    <string name="avatar_cookie">Cookie</string>
+    <string name="avatar_flower">Flower</string>
+    <string name="look_call_screen">Call screen</string>
+    <string name="look_call_background">Background</string>
+    <string name="call_background_gradient">Gradient</string>
+    <string name="call_background_photo">Photo</string>
+    <string name="call_background_plain">Plain</string>
+    <string name="preview_first">Mum</string>
+    <string name="preview_second">Courier</string>
+    <string name="accent_system">Wallpaper colours</string>
+    <string name="accent_violet">Violet</string>
+    <string name="accent_blue">Blue</string>
+    <string name="accent_teal">Teal</string>
+    <string name="accent_green">Green</string>
+    <string name="accent_yellow">Yellow</string>
+    <string name="accent_orange">Orange</string>
+    <string name="accent_red">Red</string>
+    <string name="accent_pink">Pink</string>
+    <string name="accent_mono">Monochrome</string>
+    <string name="privacy_lock">App lock</string>
+    <string name="privacy_lock_explain">Fingerprint, face or screen lock. Incoming calls work as usual</string>
+    <string name="privacy_lock_unavailable">Set up a screen lock on the phone first</string>
+    <string name="privacy_secure">Hide the screen</string>
+    <string name="privacy_secure_explain">No screenshots, and an empty card among recent apps</string>
+    <string name="privacy_hide_caller">Hide the name when locked</string>
+    <string name="privacy_hide_caller_explain">A locked phone won\'t show who is calling</string>
+    <string name="privacy_history">Call history</string>
+    <string name="privacy_retention">Keep history</string>
+    <string name="privacy_retention_explain">Older calls are deleted from the phone\'s shared call log</string>
+    <string name="retention_forever">Always</string>
+    <string name="retention_days">%d d</string>
+    <string name="confirm_retention">Calls older than %d days will be deleted now and from then on. This can\'t be undone.</string>
+    <string name="privacy_offline">No internet</string>
+    <string name="privacy_offline_explain">The app has no permission to go online, so contacts, history and notes can\'t leave the phone</string>
+    <string name="shield_strangers">Numbers not in contacts</string>
+    <string name="shield_strangers_explain">Deliveries and hospitals call from such numbers too</string>
+    <string name="shield_hidden">Hidden numbers</string>
+    <string name="screening_ring">Ring</string>
+    <string name="screening_silence">Silence</string>
+    <string name="screening_reject">Reject</string>
+    <string name="shield_repeat">Let a second call through</string>
+    <string name="shield_repeat_explain">A stranger who calls again within 3 minutes will ring</string>
+    <string name="shield_prefixes">Blocked numbers</string>
+    <string name="shield_add_prefix">Block by first digits</string>
+    <string name="shield_add_prefix_explain">Contacts still get through</string>
+    <string name="calls_answer">Answer with</string>
+    <string name="answer_buttons">Buttons</string>
+    <string name="answer_slide">Slide</string>
+    <string name="calls_flip">Flip to silence</string>
+    <string name="calls_flip_explain">Put a ringing phone face down and it goes quiet</string>
+    <string name="calls_swipe">Swipe on lists</string>
+    <string name="calls_swipe_explain">Right to call, left to text</string>
+    <string name="about_version">Version %s</string>
+    <string name="about_koler">Based on Koler</string>
+    <string name="about_koler_explain">Open source, GPL v3 licence</string>
+    <string name="call_reply">Reply with a text</string>
+    <string name="call_reply_own">Your own text</string>
+    <string name="reply_later">Can\'t talk now, I\'ll call back</string>
+    <string name="reply_text_me">Please text me</string>
+    <string name="reply_on_my_way">I\'m on my way</string>
+    <string name="slide_hint">Left to decline, right to answer</string>
+    <string name="caller_masked">Caller hidden</string>
+    <string name="lock_title">YoloCall is locked</string>
+    <string name="lock_unlock">Unlock</string>
 </resources>

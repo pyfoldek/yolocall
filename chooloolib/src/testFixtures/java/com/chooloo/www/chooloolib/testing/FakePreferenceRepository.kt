@@ -1,7 +1,5 @@
 package com.chooloo.www.chooloolib.testing
 
-import com.chooloo.www.chooloolib.domain.enum.Page
-import com.chooloo.www.chooloolib.domain.enum.ThemeMode
 import com.chooloo.www.chooloolib.domain.model.Settings
 import com.chooloo.www.chooloolib.domain.repository.PreferenceRepository
 import kotlinx.coroutines.flow.Flow
@@ -13,20 +11,5 @@ class FakePreferenceRepository(initial: Settings = Settings()) : PreferenceRepos
 
     override val settings: Flow<Settings> = state
 
-    override suspend fun setDefaultPage(page: Page) = state.update { it.copy(defaultPage = page) }
-
-    override suspend fun setThemeMode(themeMode: ThemeMode) = state.update {
-        it.copy(themeMode = themeMode)
-    }
-
-    override suspend fun setIsGroupRecentsEnabled(isEnabled: Boolean) = state.update {
-        it.copy(isGroupRecentsEnabled = isEnabled)
-    }
-
-    override suspend fun setIsDialpadTonesEnabled(isEnabled: Boolean) = state.update {
-        it.copy(isDialpadTonesEnabled = isEnabled)
-    }
-
-    override suspend fun setIsDialpadVibrateEnabled(isEnabled: Boolean) =
-        state.update { it.copy(isDialpadVibrateEnabled = isEnabled) }
+    override suspend fun update(change: (Settings) -> Settings) = state.update(change)
 }

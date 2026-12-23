@@ -1,6 +1,8 @@
 package com.chooloo.www.chooloolib.ui.components.list
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -13,6 +15,7 @@ import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.ui.common.LoadingState
 import com.chooloo.www.chooloolib.ui.components.Empty
 import com.chooloo.www.chooloolib.ui.components.Loading
+import com.chooloo.www.chooloolib.ui.theme.LocalLook
 
 @Composable
 fun <ItemType> ItemList(
@@ -26,6 +29,7 @@ fun <ItemType> ItemList(
     emptyIcon: ImageVector? = null,
     key: ((ItemType) -> String)? = null,
     header: ((ItemType) -> String)? = null,
+    topItem: @Composable (() -> Unit)? = null,
 ) {
     val headersByIndex = remember(items, header) { headersByIndex(items, header) }
 
@@ -46,15 +50,22 @@ fun <ItemType> ItemList(
             image = emptyIcon?.let { icon -> { Icon(icon, contentDescription = null) } },
         )
 
-        else -> LazyColumn(modifier = modifier, contentPadding = contentPadding) {
+        else -> LazyColumn(
+            modifier = modifier,
+            contentPadding = contentPadding,
+            verticalArrangement = Arrangement.spacedBy(LocalLook.current.gap),
+        ) {
+            topItem?.let { top -> this.item(key = "top") { top() } }
             itemsIndexed(
                 items = items,
                 key = key?.let {
                     { _, item -> it(item) }
                 },
             ) { index, listItem ->
-                headersByIndex[index]?.let { HeaderListItem(header = it) }
-                item(listItem)
+                Column {
+                    headersByIndex[index]?.let { HeaderListItem(header = it) }
+                    item(listItem)
+                }
             }
         }
     }

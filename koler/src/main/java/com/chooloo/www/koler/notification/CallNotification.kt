@@ -48,6 +48,7 @@ class CallNotification @Inject constructor(
     private val phoneRepository: PhoneRepository,
     private val notificationManager: NotificationManagerCompat,
     private val getPrimaryCall: GetPrimaryCall,
+    private val callerMask: CallerMask,
 ) {
     private var job: Job? = null
     private var alertedCallId: String? = null
@@ -80,14 +81,18 @@ class CallNotification @Inject constructor(
     }
 
     private suspend fun build(call: Call, audio: CallAudio): Notification {
+        val isMasked = callerMask.isOn()
+        val name = if (isMasked) {
+            context.getString(LibR.string.caller_masked)
+        } else {
+            CallLabels.title(call, context, call.number?.let { phoneRepository.lookup(it) })
+        }
         val caller = Person.Builder()
-            .setName(
-                CallLabels.title(call, context, call.number?.let { phoneRepository.lookup(it) }),
-            )
+            .setName(name)
             .setImportant(true)
             .setUri(
                 call.number
-                    ?.takeIf { it.isNotBlank() }
+                    ?.takeIf { it.isNotBlank() && !isMasked }
                     ?.let { Uri.fromParts(PhoneAccount.SCHEME_TEL, it, null).toString() },
             )
             .build()

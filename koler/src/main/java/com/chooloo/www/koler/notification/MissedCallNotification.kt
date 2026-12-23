@@ -28,6 +28,7 @@ class MissedCallNotification @Inject constructor(
     @ApplicationContext private val context: Context,
     private val phoneRepository: PhoneRepository,
     private val notificationManager: NotificationManagerCompat,
+    private val callerMask: CallerMask,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) {
     private val mutex = Mutex()
@@ -70,8 +71,10 @@ class MissedCallNotification @Inject constructor(
     }
 
     private suspend fun callerName(number: String?): String =
-        number?.takeIf { it.isNotBlank() }?.let { phoneRepository.lookup(it)?.name ?: it }
-            ?: context.getString(LibR.string.caller_unknown)
+        number?.takeIf { it.isNotBlank() && !callerMask.isOn() }?.let { phoneRepository.lookup(it)?.name ?: it }
+            ?: context.getString(
+                if (callerMask.isOn()) LibR.string.caller_masked else LibR.string.caller_unknown,
+            )
 
     private fun openRecentsIntent() = PendingIntent.getActivity(
         context,

@@ -1,0 +1,2 @@
+HSPLcom/chooloo/www/**->**(**)**
+Lcom/chooloo/www/**;

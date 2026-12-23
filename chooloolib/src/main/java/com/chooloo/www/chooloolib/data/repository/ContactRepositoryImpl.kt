@@ -50,7 +50,7 @@ class ContactRepositoryImpl @Inject constructor(
     )
         .map { contacts ->
             val numbers = primaryNumbers()
-            contacts.map { it.copy(number = numbers[it.id]) }
+            contacts.map { it.copy(number = numbers[it.id], photoUri = it.thumbnailUri ?: it.photoUri) }
         }
         .flowOn(ioDispatcher)
 
@@ -158,6 +158,7 @@ class ContactRepositoryImpl @Inject constructor(
         id = row.long(Contacts._ID),
         name = row.string(Contacts.DISPLAY_NAME_PRIMARY),
         photoUri = row.string(Contacts.PHOTO_URI) ?: row.string(Contacts.PHOTO_THUMBNAIL_URI),
+        thumbnailUri = row.string(Contacts.PHOTO_THUMBNAIL_URI),
         isFavorite = row.int(Contacts.STARRED) == 1,
     )
 

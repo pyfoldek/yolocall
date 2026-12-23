@@ -13,6 +13,7 @@ interface CallRepository {
 
     fun answer(callId: String)
     fun decline(callId: String)
+    fun declineWithMessage(callId: String, message: String)
     fun hold(callId: String)
     fun unhold(callId: String)
     fun swap(callId: String)

@@ -1,5 +1,6 @@
 package com.chooloo.www.chooloolib.data.repository
 
+import android.Manifest.permission.READ_CALL_LOG
 import android.Manifest.permission.WRITE_CALL_LOG
 import android.content.ContentResolver
 import android.content.Context
@@ -16,6 +17,7 @@ import com.chooloo.www.chooloolib.domain.enum.RecentType
 import com.chooloo.www.chooloolib.domain.model.Recent
 import com.chooloo.www.chooloolib.domain.repository.PhoneRepository
 import com.chooloo.www.chooloolib.domain.repository.RecentRepository
+import com.chooloo.www.chooloolib.domain.util.Numbers
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -25,7 +27,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -42,12 +44,14 @@ class RecentRepositoryImpl @Inject constructor(
         return observeRecents(
             selection = pattern?.let { "(${Calls.CACHED_NAME} LIKE ? OR ${Calls.NUMBER} LIKE ?)" },
             selectionArgs = pattern?.let { arrayOf(it, it) },
-        ).mapLatest { recents ->
+        ).transformLatest { recents ->
+            // Show the log at once, then fill in the names that need a contact lookup.
+            if (recents.any { it.name == null && it.number.isNotEmpty() }) emit(recents)
             val lookups = recents.filter { it.name == null && it.number.isNotEmpty() }
                 .map { it.number }
                 .distinct()
                 .associateWith { phoneRepository.lookup(it) }
-            recents.map { recent ->
+            val named = recents.map { recent ->
                 val lookup = lookups[recent.number] ?: return@map recent
                 recent.copy(
                     name = lookup.name,
@@ -56,6 +60,7 @@ class RecentRepositoryImpl @Inject constructor(
                     numberLabel = lookup.label,
                 )
             }
+            emit(named)
         }.flowOn(ioDispatcher)
     }
 
@@ -87,6 +92,43 @@ class RecentRepositoryImpl @Inject constructor(
     override suspend fun deleteAllRecents() {
         withContext(ioDispatcher) { contentResolver.delete(Calls.CONTENT_URI, null, null) }
     }
+
+    override suspend fun deleteOlderThan(dateMillis: Long) {
+        if (!canWrite()) return
+        withContext(ioDispatcher) {
+            contentResolver.delete(
+                Calls.CONTENT_URI,
+                "${Calls.DATE} < ?",
+                arrayOf(dateMillis.toString()),
+            )
+        }
+    }
+
+    override suspend fun deleteSince(numberKey: String, sinceMillis: Long): Int {
+        if (!canWrite()) return 0
+        return withContext(ioDispatcher) {
+            contentSource.queryAll(
+                ContentQuery(
+                    uri = Calls.CONTENT_URI,
+                    projection = arrayOf(Calls._ID, Calls.NUMBER),
+                    selection = "${Calls.DATE} >= ?",
+                    selectionArgs = arrayOf(sinceMillis.toString()),
+                ),
+            ) { it.long(Calls._ID) to it.string(Calls.NUMBER).orEmpty() }
+                .filter { Numbers.key(it.second) == numberKey }
+                .sumOf { (id, _) ->
+                    contentResolver.delete(
+                        Calls.CONTENT_URI,
+                        "${Calls._ID} = ?",
+                        arrayOf(id.toString()),
+                    )
+                }
+        }
+    }
+
+    private fun canWrite() =
+        context.checkSelfPermission(WRITE_CALL_LOG) == PERMISSION_GRANTED &&
+            context.checkSelfPermission(READ_CALL_LOG) == PERMISSION_GRANTED
 
     override suspend fun markMissedCallsRead() {
         if (context.checkSelfPermission(WRITE_CALL_LOG) != PERMISSION_GRANTED) {

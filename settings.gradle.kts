@@ -18,8 +18,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "koler"
+rootProject.name = "yolocall"
 
 include(":chooloolib")
 include(":koler")
-include(":kontacts")

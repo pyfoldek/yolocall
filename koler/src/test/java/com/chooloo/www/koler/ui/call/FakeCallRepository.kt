@@ -16,6 +16,8 @@ class FakeCallRepository : CallRepository {
 
     override fun answer(callId: String) = record("answer $callId")
     override fun decline(callId: String) = record("decline $callId")
+    override fun declineWithMessage(callId: String, message: String) =
+        record("reply $callId $message")
     override fun hold(callId: String) = record("hold $callId")
     override fun unhold(callId: String) = record("unhold $callId")
     override fun swap(callId: String) = record("swap $callId")
