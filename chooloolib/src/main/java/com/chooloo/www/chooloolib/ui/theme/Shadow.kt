@@ -1,5 +1,6 @@
 package com.chooloo.www.chooloolib.ui.theme
 
+import com.chooloo.www.chooloolib.ui.neo.Design
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
@@ -9,7 +10,7 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 
-fun Modifier.softShadow(shape: Shape = CircleShape): Modifier = dropShadow(
+fun Modifier.softShadow(shape: Shape = CircleShape): Modifier = if (!Design.material) this else dropShadow(
     shape,
     Shadow(
         radius = 12.dp,

@@ -1,6 +1,6 @@
 package com.chooloo.www.chooloolib.ui.components.list
 
-import androidx.compose.foundation.background
+import com.chooloo.www.chooloolib.ui.neo.slab
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,7 +13,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -44,8 +43,7 @@ fun ListItem(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .background(containerColor)
+            .slab(MaterialTheme.shapes.large, containerColor)
             .then(modifier)
             .then(
                 if (onClick != null) {

@@ -1,6 +1,6 @@
 package com.chooloo.www.chooloolib.ui.components
 
-import androidx.compose.foundation.background
+import com.chooloo.www.chooloolib.ui.neo.slab
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -12,7 +12,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -41,8 +40,7 @@ fun Avatar(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(size)
-            .clip(shape)
-            .background(container),
+            .slab(shape, container),
     ) {
         if (initial != null) {
             Text(

@@ -1,6 +1,10 @@
 package com.chooloo.www.chooloolib.ui.components
 
-import androidx.compose.foundation.background
+import com.chooloo.www.chooloolib.ui.neo.Design
+import com.chooloo.www.chooloolib.ui.neo.Ink
+import com.chooloo.www.chooloolib.ui.neo.NeoSwitch
+import com.chooloo.www.chooloolib.ui.neo.Paint
+import com.chooloo.www.chooloolib.ui.neo.slab
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -11,13 +15,12 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import com.chooloo.www.chooloolib.ui.neo.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -81,7 +84,7 @@ fun GroupSwitch(
         containerColor = Color.Transparent,
         modifier = Modifier.toggleable(value, role = Role.Switch, onValueChange = onChange),
         startContainer = { IconTile(icon) },
-        endContainer = { Switch(checked = value, onCheckedChange = null) },
+        endContainer = { NeoSwitch(value) },
     )
 }
 
@@ -122,13 +125,12 @@ fun IconTile(icon: ImageVector) {
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(Sizes.IconTile)
-            .clip(RoundedCornerShape(LocalLook.current.corner * 0.6f))
-            .background(MaterialTheme.colorScheme.primaryContainer),
+            .slab(RoundedCornerShape(LocalLook.current.corner * 0.6f), Design.pick(Paint.of(icon.name.hashCode())) { primaryContainer }),
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            tint = Design.pick(Ink) { onPrimaryContainer },
         )
     }
 }

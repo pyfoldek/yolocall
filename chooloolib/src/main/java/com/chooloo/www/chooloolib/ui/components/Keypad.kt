@@ -1,9 +1,10 @@
 package com.chooloo.www.chooloolib.ui.components
 
+import com.chooloo.www.chooloolib.ui.neo.Design
+import com.chooloo.www.chooloolib.ui.neo.slab
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -22,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -82,8 +82,7 @@ private fun KeypadKey(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = modifier
-            .clip(RoundedCornerShape(corner.coerceAtLeast(0.dp)))
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .slab(RoundedCornerShape(corner.coerceAtLeast(0.dp)), if (Design.material) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainer)
             .combinedClickable(
                 interactionSource = interactions,
                 indication = ripple(),
@@ -95,7 +94,7 @@ private fun KeypadKey(
         Text(
             text = key.toString(),
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Medium,
+            fontWeight = if (Design.material) FontWeight.Medium else FontWeight.Bold,
         )
         if (letters.isNotEmpty()) {
             Text(

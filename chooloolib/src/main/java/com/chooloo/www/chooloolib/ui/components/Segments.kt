@@ -1,9 +1,10 @@
 package com.chooloo.www.chooloolib.ui.components
 
+import com.chooloo.www.chooloolib.ui.neo.Design
+import com.chooloo.www.chooloolib.ui.neo.slab
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -49,8 +50,7 @@ fun <T> Segments(
         modifier = modifier
             .fillMaxWidth()
             .height(48.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .slab(CircleShape, Design.pick(MaterialTheme.colorScheme.surfaceContainer) { surfaceContainerHigh })
             .padding(4.dp),
     ) {
         val cell = maxWidth / values.size
@@ -59,8 +59,7 @@ fun <T> Segments(
                 .graphicsLayer { translationX = sign * position * cell.toPx() }
                 .width(cell)
                 .fillMaxHeight()
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary),
+                .slab(CircleShape, Design.pick(MaterialTheme.colorScheme.primaryContainer) { primary }),
         )
         Row(modifier = Modifier.selectableGroup()) {
             values.forEach { value ->
@@ -79,7 +78,7 @@ fun <T> Segments(
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Medium,
                         color = if (isSelected) {
-                            MaterialTheme.colorScheme.onPrimary
+                            Design.pick(MaterialTheme.colorScheme.onPrimaryContainer) { onPrimary }
                         } else {
                             MaterialTheme.colorScheme.onSurface
                         },

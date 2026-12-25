@@ -1,5 +1,6 @@
 package com.chooloo.www.chooloolib.ui.theme
 
+import com.chooloo.www.chooloolib.ui.neo.wide
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -18,7 +19,7 @@ private val GoogleSansFontFamily = FontFamily(
 
 private val DefaultTypography = Typography()
 
-val ChoolooTypography = Typography(
+val CalmTypography = Typography(
     displayLarge = DefaultTypography.displayLarge.copy(fontFamily = GoogleSansFontFamily),
     displayMedium = DefaultTypography.displayMedium.copy(fontFamily = GoogleSansFontFamily),
     displaySmall = DefaultTypography.displaySmall.copy(fontFamily = GoogleSansFontFamily),
@@ -35,3 +36,8 @@ val ChoolooTypography = Typography(
     labelMedium = DefaultTypography.labelMedium.copy(fontFamily = GoogleSansFontFamily),
     labelSmall = DefaultTypography.labelSmall.copy(fontFamily = GoogleSansFontFamily),
 )
+
+/** Of the new look: wide titles. */
+val ChoolooTypography: Typography get() = wideOnes
+
+private val wideOnes by lazy { CalmTypography.wide() }

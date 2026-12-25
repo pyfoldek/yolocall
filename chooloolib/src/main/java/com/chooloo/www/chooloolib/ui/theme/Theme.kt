@@ -1,10 +1,13 @@
 package com.chooloo.www.chooloolib.ui.theme
 
+import com.chooloo.www.chooloolib.ui.neo.Design
+import com.chooloo.www.chooloolib.ui.neo.lineOn
+import com.chooloo.www.chooloolib.ui.neo.LocalLine
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import com.chooloo.www.chooloolib.ui.neo.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -27,7 +30,8 @@ fun ChoolooTheme(settings: Settings = Settings(), content: @Composable () -> Uni
     val context = LocalContext.current
     // A new wallpaper arrives as a new configuration, so it has to rebuild the palette too.
     val configuration = LocalConfiguration.current
-    val colorScheme = remember(settings.accent, isDark, settings.isAmoled, configuration, context) {
+    Design.load(context)
+    val colorScheme = remember(Design.material, settings.accent, isDark, settings.isAmoled, configuration, context) {
         paletteOf(context, settings.accent, isDark, settings.isAmoled)
     }
     val look = remember(settings.density, settings.corners, settings.avatarShape) {
@@ -46,10 +50,10 @@ fun ChoolooTheme(settings: Settings = Settings(), content: @Composable () -> Uni
         }
     }
 
-    CompositionLocalProvider(LocalLook provides look) {
+    CompositionLocalProvider(LocalLook provides look, LocalLine provides lineOn(isDark)) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = ChoolooTypography,
+            typography = if (Design.material) CalmTypography else ChoolooTypography,
             shapes = shapes,
         ) {
             Surface(

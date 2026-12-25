@@ -187,6 +187,8 @@
     <string name="settings_calls_explain">Answering, swipes, keypad</string>
     <string name="settings_about">About</string>
     <string name="settings_about_explain">Version and source</string>
+    <string name="look_design">Design</string>
+    <string name="look_design_new">New</string>
     <string name="look_color">Colour</string>
     <string name="look_amoled">Black background</string>
     <string name="look_amoled_explain">For AMOLED screens in the dark theme</string>

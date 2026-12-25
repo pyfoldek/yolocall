@@ -1,5 +1,7 @@
 package com.chooloo.www.chooloolib.ui.components
 
+import com.chooloo.www.chooloolib.ui.neo.Design
+import com.chooloo.www.chooloolib.ui.neo.outlined
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -62,14 +64,15 @@ fun SearchField(
             null
         },
         colors = TextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            focusedContainerColor = Design.pick(MaterialTheme.colorScheme.surfaceContainer) { surfaceContainerHigh },
+            unfocusedContainerColor = Design.pick(MaterialTheme.colorScheme.surfaceContainer) { surfaceContainerHigh },
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
         ),
         modifier = modifier
             .fillMaxWidth()
             .height(Sizes.Bar)
+            .outlined(CircleShape)
             .onFocusChanged { if (it.isFocused) onOpen() },
     )
 }

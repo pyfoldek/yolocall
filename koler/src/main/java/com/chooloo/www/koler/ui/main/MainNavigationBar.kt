@@ -1,7 +1,10 @@
 package com.chooloo.www.koler.ui.main
 
-import androidx.compose.animation.animateColorAsState
+import com.chooloo.www.chooloolib.ui.theme.softShadow
+import com.chooloo.www.chooloolib.ui.neo.Design
+import com.chooloo.www.chooloolib.ui.neo.DockPaint
 import androidx.compose.foundation.background
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,7 +24,7 @@ import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import com.chooloo.www.chooloolib.ui.neo.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,7 +41,6 @@ import androidx.compose.ui.unit.dp
 import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.ui.theme.Sizes
 import com.chooloo.www.chooloolib.ui.theme.Spacing
-import com.chooloo.www.chooloolib.ui.theme.softShadow
 import com.chooloo.www.koler.ui.main.MainViewModel.Tab
 
 /** The keypad button over the floating bar with the three tabs. */
@@ -73,15 +75,15 @@ fun MainNavigationBar(
                 Fab(
                     icon = Icons.Rounded.Dialpad,
                     label = stringResource(R.string.cd_dialpad),
-                    container = MaterialTheme.colorScheme.primary,
-                    content = MaterialTheme.colorScheme.onPrimary,
+                    container = Design.pick(MaterialTheme.colorScheme.primaryContainer) { primary },
+                    content = Design.pick(MaterialTheme.colorScheme.onPrimaryContainer) { onPrimary },
                     onClick = onDialpadClick,
                 )
             }
         }
         Surface(
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            color = DockPaint.back,
             modifier = Modifier
                 .softShadow()
                 .fillMaxWidth()
@@ -147,15 +149,11 @@ private fun TabItem(
     modifier: Modifier,
 ) {
     val container by animateColorAsState(
-        if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+        if (isSelected) DockPaint.chosen else DockPaint.chosen.copy(alpha = 0f),
         label = "tabContainer",
     )
     val content by animateColorAsState(
-        if (isSelected) {
-            MaterialTheme.colorScheme.onSecondaryContainer
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
+        DockPaint.ink(isSelected),
         label = "tabContent",
     )
     Column(

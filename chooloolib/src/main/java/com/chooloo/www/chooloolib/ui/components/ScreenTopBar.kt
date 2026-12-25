@@ -1,5 +1,6 @@
 package com.chooloo.www.chooloolib.ui.components
 
+import com.chooloo.www.chooloolib.ui.neo.Design
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,7 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.FilledTonalIconButton
+import com.chooloo.www.chooloolib.ui.neo.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -37,7 +38,7 @@ fun ScreenTopBar(title: String, onBack: (() -> Unit)? = null) {
             FilledTonalIconButton(
                 onClick = it,
                 colors = IconButtonDefaults.filledTonalIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = Design.pick(MaterialTheme.colorScheme.tertiaryContainer) { surfaceContainerHigh },
                 ),
                 modifier = Modifier.size(52.dp),
             ) {
@@ -47,7 +48,7 @@ fun ScreenTopBar(title: String, onBack: (() -> Unit)? = null) {
         Text(
             text = title,
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Medium,
+            fontWeight = if (Design.material) FontWeight.Medium else FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

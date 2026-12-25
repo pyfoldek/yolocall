@@ -175,6 +175,8 @@
     <string name="settings_calls_explain">Ответ, свайпы, набор номера</string>
     <string name="settings_about">О приложении</string>
     <string name="settings_about_explain">Версия и исходный код</string>
+    <string name="look_design">Дизайн</string>
+    <string name="look_design_new">Новый</string>
     <string name="look_color">Цвет</string>
     <string name="look_amoled">Чёрный фон</string>
     <string name="look_amoled_explain">Для AMOLED-экранов в тёмной теме</string>

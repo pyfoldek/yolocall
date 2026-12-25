@@ -1,5 +1,6 @@
 package com.chooloo.www.koler.ui.call
 
+import com.chooloo.www.chooloolib.ui.neo.Design
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +22,7 @@ import androidx.compose.material.icons.rounded.CallEnd
 import androidx.compose.material.icons.rounded.PeopleAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import com.chooloo.www.chooloolib.ui.neo.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -150,12 +151,18 @@ private fun Backdrop(background: CallBackground, photoUri: String?) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0f to colors.primaryContainer,
-                        0.55f to colors.surface,
-                        1f to colors.surface,
-                    ),
+                .then(
+                    if (Design.material) {
+                        Modifier.background(
+                            Brush.verticalGradient(
+                                0f to colors.primaryContainer,
+                                0.55f to colors.surface,
+                                1f to colors.surface,
+                            ),
+                        )
+                    } else {
+                        Modifier.background(colors.surfaceContainerHigh)
+                    },
                 ),
         )
     }
@@ -194,7 +201,7 @@ private fun CallerHeader(
         Text(
             text = name,
             style = MaterialTheme.typography.displaySmall,
-            fontWeight = FontWeight.Medium,
+            fontWeight = if (Design.material) FontWeight.Medium else FontWeight.Bold,
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

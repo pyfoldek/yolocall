@@ -1,9 +1,9 @@
 package com.chooloo.www.koler.ui.call
 
+import com.chooloo.www.chooloolib.ui.neo.slab
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -20,14 +20,13 @@ import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.CallEnd
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import com.chooloo.www.chooloolib.ui.neo.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -57,8 +56,7 @@ fun SlideToAnswer(onAccept: () -> Unit, onDecline: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(96.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .slab(CircleShape, MaterialTheme.colorScheme.surfaceContainerHighest)
                 .semantics {
                     contentDescription = hint
                     customActions = listOf(

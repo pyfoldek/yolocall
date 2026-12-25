@@ -1,8 +1,10 @@
 package com.chooloo.www.chooloolib.ui.preferences
 
+import androidx.compose.ui.platform.LocalContext
+import com.chooloo.www.chooloolib.ui.neo.Design
+import com.chooloo.www.chooloolib.ui.neo.slab
 import android.os.Build
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,8 +54,16 @@ import com.chooloo.www.chooloolib.ui.theme.swatchOf
 
 @Composable
 internal fun LookSettings(settings: Settings, onChange: ((Settings) -> Settings) -> Unit) {
+    val context = LocalContext.current
     Preview()
     Group(title = stringResource(R.string.look_color)) {
+        GroupChoice(
+            title = stringResource(R.string.look_design),
+            values = listOf(false, true),
+            selected = Design.material,
+            label = { isMaterial -> if (isMaterial) "Material" else stringResource(R.string.look_design_new) },
+            onSelect = { isMaterial -> Design.choose(context, isMaterial) },
+        )
         Accents(settings.accent) { accent -> onChange { it.copy(accent = accent) } }
         GroupChoice(
             title = stringResource(R.string.pref_title_theme_mode),
@@ -157,14 +167,11 @@ private fun Accents(selected: Accent, onSelect: (Accent) -> Unit) {
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(54.dp)
-                    .clip(if (isSelected) MaterialTheme.shapes.medium else CircleShape)
-                    .background(
-                        if (accent == Accent.SYSTEM) {
+                    .slab(if (isSelected) MaterialTheme.shapes.medium else CircleShape, if (accent == Accent.SYSTEM) {
                             MaterialTheme.colorScheme.surfaceContainerHighest
                         } else {
                             swatchOf(accent)
-                        },
-                    )
+                        })
                     .selectable(isSelected, role = Role.RadioButton) { onSelect(accent) }
                     .semantics { contentDescription = name },
             ) {
